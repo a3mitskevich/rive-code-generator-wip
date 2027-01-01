@@ -90,6 +90,50 @@ Use `-t` to apply a custom Mustache template to all the samples.
 
 Sample templates are available in the [`templates`](./templates) directory.
 
+### Typed assets and ViewModel fields
+
+The JSON and TypeScript templates keep the existing `assets` map and add four
+arrays per file. `fontAssets` and `imageAssets` include all fonts and images.
+`externalFontAssets` and `externalImageAssets` contain only resources without
+embedded bytes, including locally supplied resources with no CDN UUID.
+
+Each entry preserves the original `name`, `type`, string `assetId`,
+`uniqueFilename`, `isEmbedded`, `width` and `height`. Dimensions are zero for
+fonts. Use the file and `assetId` to distinguish resources with the same name.
+`index` records the zero-based slot in the original file before sorting and
+filtering. For example, a text run's `fontAssetId` refers to this slot.
+
+Generate declarations for a Vue project with `vue` and `colord` installed.
+
+```sh
+./build/out/release/rive_code_generator -i samples/file_assets.riv \
+  -i samples/text_runs.riv -i samples/rewards.riv \
+  -t templates/ts_template.mustache -o examples/generated/rive-meta.d.ts
+```
+
+Include the generated file in the TypeScript project. The global helpers use
+file names with the `.riv` extension and the original ViewModel names.
+
+```ts
+type Assets = 'file_assets.riv';
+const font: VueRiveExternalFont<Assets> = 'Inter';
+const image: VueRiveExternalImage<Assets> = 'custom_image';
+type EmbeddedOnly = VueRiveExternalFont<'text_runs.riv'>; // never
+type ButtonText = VueRiveStringField<'rewards.riv', 'Button'>; // 'Item_Text' | 'State_1'
+```
+
+The external asset types select names from the corresponding arrays in
+`VueRiveFilesMeta`. An empty array yields `never`. `VueRiveStringField<F, M>`
+uses the same keys as the `string()` method of the selected `VueRive.ViewModel`.
+
+With TypeScript and the two libraries available, check the example from the
+repository root.
+
+```sh
+tsc --strict --noEmit --target es2022 --module esnext --moduleResolution bundler \
+  examples/generated/rive-meta.d.ts test/typed_assets.ts
+```
+
 ### Template Syntax
 
 The tool uses [Mustache](https://mustache.github.io/) templating. Please refer to the [Mustache documentation](https://mustache.github.io/) for syntax details.
@@ -106,10 +150,20 @@ For each Rive file `{{#riv_files}}`, the following variables are available:
 
 A top-level `{{generated_file_name}}` variable is also available (derived from the output path).
 
-- `{{assets}}`: List of assets in the Rive file
-- For each asset `{{#assets}}`:
+- `{{assets}}` lists all assets in the Rive file, including audio and other types.
+- `{{font_assets}}` and `{{image_assets}}` list all assets of each type.
+- `{{external_font_assets}}` and `{{external_image_assets}}` list only external assets of each type.
+- `{{#typed_asset_groups}}` iterates the four typed lists, including empty ones.
+  Each group provides `{{asset_group_name}}` (the camelCase array name),
+  `{{#group_assets}}` (its entries) and `{{last}}` (the final group).
+- Each asset list exposes the following fields per entry.
 
-  - `{{asset_name}}`: Name of the asset
+  - `{{asset_name}}` keeps the legacy name with a suffix for duplicates.
+  - `{{asset_original_name}}` preserves the name stored in the file, including duplicates.
+  - `{{asset_index}}` identifies the original zero-based slot in the file.
+  - `{{{asset_name_sanitized}}}`, `{{{asset_original_name_sanitized}}}` and
+    `{{{asset_unique_filename_sanitized}}}` escape the corresponding values for
+    double-quoted JSON and TypeScript strings. Use triple braces to avoid HTML escaping.
   - `{{asset_camel_case}}`: Name of the asset in camelCase
   - `{{asset_pascal_case}}`: Name of the asset in PascalCase
   - `{{asset_snake_case}}`: Name of the asset in snake_case
@@ -118,10 +172,11 @@ A top-level `{{generated_file_name}}` variable is also available (derived from t
   - `{{asset_id}}`: ID of the asset
   - `{{asset_width}}`: Width of the asset (for image assets)
   - `{{asset_height}}`: Height of the asset (for image assets)
-  - `{{asset_is_embedded}}`: Whether the asset is embedded in the file
+  - `{{asset_is_embedded}}` is true when the runtime receives nonempty in-band bytes.
   - `{{asset_unique_filename}}`: Unique filename for the asset
   - `{{asset_cdn_uuid}}`: CDN UUID of the asset
   - `{{asset_cdn_base_url}}`: CDN base URL of the asset
+  - `{{last}}` is true for the last entry in the current list.
 
 - For each artboard `{{#artboards}}`:
 

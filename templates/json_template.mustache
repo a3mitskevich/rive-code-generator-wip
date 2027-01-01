@@ -6,10 +6,10 @@
       "assets": {
         {{#assets}}
         "{{asset_camel_case}}": {
-          "name": "{{asset_name}}",
+          "name": "{{{asset_name_sanitized}}}",
           "type": "{{asset_type}}",
           "assetId": "{{asset_id}}",
-          "uniqueFilename": "{{asset_unique_filename}}",
+          "uniqueFilename": "{{{asset_unique_filename_sanitized}}}",
           "isEmbedded": {{#asset_is_embedded}}true{{/asset_is_embedded}}{{^asset_is_embedded}}false{{/asset_is_embedded}},
           "width": {{asset_width}},
           "height": {{asset_height}},
@@ -18,6 +18,20 @@
         }{{^last}},{{/last}}
         {{/assets}}
       },
+      {{#typed_asset_groups}}
+      "{{asset_group_name}}": [{{#group_assets}}
+        {
+          "index": {{asset_index}},
+          "name": "{{{asset_original_name_sanitized}}}",
+          "type": "{{asset_type}}",
+          "assetId": "{{asset_id}}",
+          "uniqueFilename": "{{{asset_unique_filename_sanitized}}}",
+          "isEmbedded": {{#asset_is_embedded}}true{{/asset_is_embedded}}{{^asset_is_embedded}}false{{/asset_is_embedded}},
+          "width": {{asset_width}},
+          "height": {{asset_height}}
+        }{{^last}},{{/last}}{{/group_assets}}
+      ],
+      {{/typed_asset_groups}}
       "enums": {
         {{#enums}}
         "{{enum_camel_case}}": {

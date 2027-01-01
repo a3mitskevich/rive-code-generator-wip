@@ -6,6 +6,8 @@
 #include <optional>
 #include <sstream>
 #include <string>
+#include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include "CLIUTILS/CLI11.hpp"
@@ -19,6 +21,7 @@
 #include "rive/assets/font_asset.hpp"
 #include "rive/assets/image_asset.hpp"
 #include "rive/file.hpp"
+#include "rive/file_asset_loader.hpp"
 #include "rive/generated/animation/state_machine_bool_base.hpp"
 #include "rive/generated/animation/state_machine_number_base.hpp"
 #include "rive/generated/animation/state_machine_trigger_base.hpp"
@@ -109,6 +112,8 @@ struct NestedTextValueRunInfo
 struct AssetInfo
 {
     std::string name;
+    std::string originalName;
+    size_t index = 0;
     std::string type;
     std::string fileExtension;
     std::string assetId;
@@ -346,7 +351,8 @@ static std::string sanitizeString(const std::string& input)
                 output += "\\\\";
                 break;
             default:
-                if (std::isprint(c))
+                // Preserve UTF-8 bytes and escape JSON control characters.
+                if (static_cast<unsigned char>(c) >= 0x20)
                 {
                     output += c;
                 }
@@ -499,8 +505,34 @@ static void describeLayerState(const rive::LayerState* state,
     }
 }
 
+// Local external assets can have an empty CDN UUID, just like embedded ones.
+// Observe the actual bytes and leave normal decoding to the runtime.
+class AssetContentTracker final : public rive::FileAssetLoader
+{
+public:
+    bool loadContents(rive::FileAsset& asset,
+                      rive::Span<const uint8_t> inBandBytes,
+                      rive::Factory*) override
+    {
+        if (!inBandBytes.empty())
+        {
+            embedded.insert(&asset);
+        }
+        return false;
+    }
+
+    bool isEmbedded(const rive::FileAsset* asset) const
+    {
+        return embedded.count(asset) != 0;
+    }
+
+private:
+    std::unordered_set<const rive::FileAsset*> embedded;
+};
+
 static rive::rcp<rive::File> openFile(const char name[],
-                                     rive::ImportResult* importResult)
+                                     rive::ImportResult* importResult,
+                                     rive::FileAssetLoader* loader)
 {
     FILE* f = fopen(name, "rb");
     if (!f)
@@ -523,7 +555,7 @@ static rive::rcp<rive::File> openFile(const char name[],
     fclose(f);
 
     static rive::NoOpFactory gFactory;
-    return rive::File::import(bytes, &gFactory, importResult);
+    return rive::File::import(bytes, &gFactory, importResult, loader);
 }
 
 static std::vector<AnimationInfo> getAnimationsFromArtboard(
@@ -887,7 +919,9 @@ getNestedTextValueRunPathsFromArtboard(
     return nestedTextValueRunsInfo;
 }
 
-static std::vector<AssetInfo> getAssetsFromFile(rive::File* file)
+static std::vector<AssetInfo> getAssetsFromFile(
+    rive::File* file,
+    const AssetContentTracker& tracker)
 {
     std::vector<AssetInfo> assetsInfo;
     std::unordered_set<std::string> usedAssetNames;
@@ -912,19 +946,17 @@ static std::vector<AssetInfo> getAssetsFromFile(rive::File* file)
                 break;
         }
 
-        auto assetName = asset->name();
-        auto uniqueAssetName = makeUnique(assetName, usedAssetNames);
-
         AssetInfo info;
-        info.name = uniqueAssetName;
+        info.originalName = asset->name();
+        info.name = makeUnique(info.originalName, usedAssetNames);
+        info.index = assetsInfo.size(); // Original slot before sorting.
         info.type = assetType;
         info.fileExtension = asset->fileExtension();
         info.assetId = std::to_string(asset->assetId());
         info.cdnUuid = asset->cdnUuidStr();
         info.cdnBaseUrl = asset->cdnBaseUrl();
         info.uniqueFilename = asset->uniqueFilename();
-        // Embedded assets have no CDN UUID; CDN-referenced ones do.
-        info.isEmbedded = asset->cdnUuidStr().empty();
+        info.isEmbedded = tracker.isEmbedded(asset.get());
 
         if (asset->coreType() == rive::ImageAsset::typeKey)
         {
@@ -981,7 +1013,9 @@ static std::optional<RiveFileData> processRiveFile(const std::string& riveFilePa
     }
 
     rive::ImportResult importResult = rive::ImportResult::malformed;
-    auto riveFile = openFile(riveFilePath.c_str(), &importResult);
+    auto tracker = rive::make_rcp<AssetContentTracker>();
+    auto riveFile =
+        openFile(riveFilePath.c_str(), &importResult, tracker.get());
     if (!riveFile)
     {
         switch (importResult)
@@ -1006,14 +1040,13 @@ static std::optional<RiveFileData> processRiveFile(const std::string& riveFilePa
 
     std::filesystem::path path(riveFilePath);
     std::string fileNameWithoutExtension = path.stem().string();
-    std::vector<AssetInfo> assets = getAssetsFromFile(riveFile.get());
     RiveFileData fileData;
     fileData.rivName = fileNameWithoutExtension;
     fileData.rivPascalCase = toPascalCase(fileNameWithoutExtension);
     fileData.rivCameCase = toCamelCase(fileNameWithoutExtension);
     fileData.riveSnakeCase = toSnakeCase(fileNameWithoutExtension);
     fileData.rivKebabCase = toKebabCase(fileNameWithoutExtension);
-    fileData.assets = assets;
+    fileData.assets = getAssetsFromFile(riveFile.get(), *tracker);
 
     // Process enums
     const auto& fileEnums = riveFile->enums();
@@ -1308,6 +1341,80 @@ static std::optional<RiveFileData> processRiveFile(const std::string& riveFilePa
     return fileData;
 }
 
+static void addAssetData(kainjow::mustache::data& riveFileData,
+                         const std::vector<AssetInfo>& assets)
+{
+    using kainjow::mustache::data;
+    std::vector<data> all;
+    all.reserve(assets.size());
+    std::unordered_set<std::string> usedKeys;
+    for (const auto& asset : assets)
+    {
+        data item;
+        item["asset_name"] = asset.name;
+        item["asset_original_name"] = asset.originalName;
+        item["asset_name_sanitized"] = sanitizeString(asset.name);
+        item["asset_original_name_sanitized"] =
+            sanitizeString(asset.originalName);
+        item["asset_index"] = std::to_string(asset.index);
+        item["asset_camel_case"] =
+            makeUnique(toCamelCase(asset.name), usedKeys);
+        item["asset_pascal_case"] = toPascalCase(asset.name);
+        item["asset_snake_case"] = toSnakeCase(asset.name);
+        item["asset_kebab_case"] = toKebabCase(asset.name);
+        item["asset_type"] = asset.type;
+        item["asset_id"] = asset.assetId;
+        item["asset_cdn_uuid"] = asset.cdnUuid;
+        item["asset_cdn_base_url"] = asset.cdnBaseUrl;
+        item["asset_unique_filename"] = asset.uniqueFilename;
+        item["asset_unique_filename_sanitized"] =
+            sanitizeString(asset.uniqueFilename);
+        item["asset_is_embedded"] = asset.isEmbedded;
+        item["asset_width"] = formatNumber(asset.width);
+        item["asset_height"] = formatNumber(asset.height);
+        item["last"] = false;
+        all.push_back(std::move(item));
+    }
+
+    // Expose each list directly and let templates render all four in one loop.
+    std::vector<data> groups;
+    auto addGroup = [&](const std::string& key,
+                        const char* type,
+                        bool externalOnly) {
+        std::vector<data> items;
+        for (size_t i = 0; i < assets.size(); ++i)
+        {
+            const auto& asset = assets[i];
+            if (asset.type == type && (!externalOnly || !asset.isEmbedded))
+            {
+                items.push_back(all[i]);
+            }
+        }
+        if (!items.empty())
+        {
+            items.back()["last"] = true;
+        }
+        riveFileData[key] = items;
+        data group;
+        group["asset_group_name"] = toCamelCase(key);
+        group["group_assets"] = items;
+        group["last"] = false;
+        groups.push_back(std::move(group));
+    };
+    addGroup("font_assets", "font", false);
+    addGroup("image_assets", "image", false);
+    addGroup("external_font_assets", "font", true);
+    addGroup("external_image_assets", "image", true);
+    groups.back()["last"] = true;
+    riveFileData["typed_asset_groups"] = groups;
+
+    if (!all.empty())
+    {
+        all.back()["last"] = true;
+    }
+    riveFileData["assets"] = all;
+}
+
 static std::optional<std::string> readTemplateFile(const std::string& path)
 {
     std::ifstream file(path);
@@ -1599,29 +1706,7 @@ int main(int argc, char* argv[])
         }
         riveFileData["view_models"] = viewmodels;
 
-        std::vector<kainjow::mustache::data> assets;
-        for (size_t assetIndex = 0; assetIndex < fileData.assets.size();
-             assetIndex++)
-        {
-            const auto& asset = fileData.assets[assetIndex];
-            kainjow::mustache::data assetData;
-            assetData["asset_name"] = asset.name;
-            assetData["asset_camel_case"] = toCamelCase(asset.name);
-            assetData["asset_pascal_case"] = toPascalCase(asset.name);
-            assetData["asset_snake_case"] = toSnakeCase(asset.name);
-            assetData["asset_kebab_case"] = toKebabCase(asset.name);
-            assetData["asset_type"] = asset.type;
-            assetData["asset_id"] = asset.assetId;
-            assetData["asset_cdn_uuid"] = asset.cdnUuid;
-            assetData["asset_cdn_base_url"] = asset.cdnBaseUrl;
-            assetData["asset_unique_filename"] = asset.uniqueFilename;
-            assetData.set("asset_is_embedded", asset.isEmbedded);
-            assetData["asset_width"] = formatNumber(asset.width);
-            assetData["asset_height"] = formatNumber(asset.height);
-            assetData["last"] = (assetIndex == fileData.assets.size() - 1);
-            assets.push_back(assetData);
-        }
-        riveFileData["assets"] = assets;
+        addAssetData(riveFileData, fileData.assets);
 
         std::vector<kainjow::mustache::data> artboardList;
         for (size_t artboardIndex = 0;

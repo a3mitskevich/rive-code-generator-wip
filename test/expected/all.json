@@ -37,6 +37,44 @@
           "cdnBaseUrl": "https://public.rive.app/cdn/uuid"
         }
       },
+      "fontAssets": [
+        {
+          "index": 1,
+          "name": "Do Hyeon",
+          "type": "font",
+          "assetId": "36489",
+          "uniqueFilename": "Do Hyeon-36489.ttf",
+          "isEmbedded": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "index": 0,
+          "name": "Mochiy Pop One",
+          "type": "font",
+          "assetId": "37631",
+          "uniqueFilename": "Mochiy Pop One-37631.ttf",
+          "isEmbedded": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "index": 2,
+          "name": "Oxanium",
+          "type": "font",
+          "assetId": "38140",
+          "uniqueFilename": "Oxanium-38140.ttf",
+          "isEmbedded": true,
+          "width": 0,
+          "height": 0
+        }
+      ],
+      "imageAssets": [
+      ],
+      "externalFontAssets": [
+      ],
+      "externalImageAssets": [
+      ],
       "enums": {
         "itemSelection": {
           "name": "Item_Selection",
@@ -1099,7 +1137,7 @@
           "type": "font",
           "assetId": "594377",
           "uniqueFilename": "Inter-594377.ttf",
-          "isEmbedded": true,
+          "isEmbedded": false,
           "width": 0,
           "height": 0,
           "cdnUuid": "",
@@ -1110,13 +1148,61 @@
           "type": "image",
           "assetId": "2472778",
           "uniqueFilename": "custom_image-2472778.png",
-          "isEmbedded": true,
+          "isEmbedded": false,
           "width": 800,
           "height": 168,
           "cdnUuid": "",
           "cdnBaseUrl": "https://public.rive.app/cdn/uuid"
         }
       },
+      "fontAssets": [
+        {
+          "index": 0,
+          "name": "Inter",
+          "type": "font",
+          "assetId": "594377",
+          "uniqueFilename": "Inter-594377.ttf",
+          "isEmbedded": false,
+          "width": 0,
+          "height": 0
+        }
+      ],
+      "imageAssets": [
+        {
+          "index": 1,
+          "name": "custom_image",
+          "type": "image",
+          "assetId": "2472778",
+          "uniqueFilename": "custom_image-2472778.png",
+          "isEmbedded": false,
+          "width": 800,
+          "height": 168
+        }
+      ],
+      "externalFontAssets": [
+        {
+          "index": 0,
+          "name": "Inter",
+          "type": "font",
+          "assetId": "594377",
+          "uniqueFilename": "Inter-594377.ttf",
+          "isEmbedded": false,
+          "width": 0,
+          "height": 0
+        }
+      ],
+      "externalImageAssets": [
+        {
+          "index": 1,
+          "name": "custom_image",
+          "type": "image",
+          "assetId": "2472778",
+          "uniqueFilename": "custom_image-2472778.png",
+          "isEmbedded": false,
+          "width": 800,
+          "height": 168
+        }
+      ],
       "enums": {
         
       },
@@ -1199,13 +1285,41 @@
           "type": "font",
           "assetId": "594377",
           "uniqueFilename": "Inter-594377.ttf",
-          "isEmbedded": true,
+          "isEmbedded": false,
           "width": 0,
           "height": 0,
           "cdnUuid": "",
           "cdnBaseUrl": "https://public.rive.app/cdn/uuid"
         }
       },
+      "fontAssets": [
+        {
+          "index": 0,
+          "name": "Inter",
+          "type": "font",
+          "assetId": "594377",
+          "uniqueFilename": "Inter-594377.ttf",
+          "isEmbedded": false,
+          "width": 0,
+          "height": 0
+        }
+      ],
+      "imageAssets": [
+      ],
+      "externalFontAssets": [
+        {
+          "index": 0,
+          "name": "Inter",
+          "type": "font",
+          "assetId": "594377",
+          "uniqueFilename": "Inter-594377.ttf",
+          "isEmbedded": false,
+          "width": 0,
+          "height": 0
+        }
+      ],
+      "externalImageAssets": [
+      ],
       "enums": {
         
       },
@@ -1497,6 +1611,14 @@
       "assets": {
         
       },
+      "fontAssets": [
+      ],
+      "imageAssets": [
+      ],
+      "externalFontAssets": [
+      ],
+      "externalImageAssets": [
+      ],
       "enums": {
         "pet": {
           "name": "Pet",
@@ -1644,6 +1766,14 @@
       "assets": {
         
       },
+      "fontAssets": [
+      ],
+      "imageAssets": [
+      ],
+      "externalFontAssets": [
+      ],
+      "externalImageAssets": [
+      ],
       "enums": {
         
       },
@@ -1770,6 +1900,14 @@
       "assets": {
         
       },
+      "fontAssets": [
+      ],
+      "imageAssets": [
+      ],
+      "externalFontAssets": [
+      ],
+      "externalImageAssets": [
+      ],
       "enums": {
         
       },
@@ -1998,6 +2136,24 @@
           "cdnBaseUrl": "https://public.rive.app/cdn/uuid"
         }
       },
+      "fontAssets": [
+        {
+          "index": 0,
+          "name": "Inter",
+          "type": "font",
+          "assetId": "594377",
+          "uniqueFilename": "Inter-594377.ttf",
+          "isEmbedded": true,
+          "width": 0,
+          "height": 0
+        }
+      ],
+      "imageAssets": [
+      ],
+      "externalFontAssets": [
+      ],
+      "externalImageAssets": [
+      ],
       "enums": {
         
       },

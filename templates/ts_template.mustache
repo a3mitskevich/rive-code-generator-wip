@@ -17,6 +17,10 @@ type ViewModelKeys<T> = {
   [K in keyof T]: T[K] extends VueRive.ViewModel<any> ? K : never;
 }[keyof T];
 
+type StringFieldOf<VM> = VM extends VueRive.ViewModel<any>
+  ? Parameters<VM['string']>[0]
+  : never;
+
 declare global {
   export namespace VueRive {
     export type Trigger = {
@@ -94,9 +98,14 @@ declare global {
       };
       assets: {
         {{#assets}}
-        "{{asset_camel_case}}": { name: "{{asset_name}}"; type: "{{asset_type}}"; assetId: "{{asset_id}}"; width: {{asset_width}}; height: {{asset_height}}; isEmbedded: {{#asset_is_embedded}}true{{/asset_is_embedded}}{{^asset_is_embedded}}false{{/asset_is_embedded}}; uniqueFilename: "{{asset_unique_filename}}" };
+        "{{asset_camel_case}}": { name: "{{{asset_name_sanitized}}}"; type: "{{asset_type}}"; assetId: "{{asset_id}}"; width: {{asset_width}}; height: {{asset_height}}; isEmbedded: {{#asset_is_embedded}}true{{/asset_is_embedded}}{{^asset_is_embedded}}false{{/asset_is_embedded}}; uniqueFilename: "{{{asset_unique_filename_sanitized}}}" };
         {{/assets}}
       };
+      {{#typed_asset_groups}}
+      {{asset_group_name}}: [{{#group_assets}}
+        { index: {{asset_index}}; name: "{{{asset_original_name_sanitized}}}"; type: "{{asset_type}}"; assetId: "{{asset_id}}"; width: {{asset_width}}; height: {{asset_height}}; isEmbedded: {{#asset_is_embedded}}true{{/asset_is_embedded}}{{^asset_is_embedded}}false{{/asset_is_embedded}}; uniqueFilename: "{{{asset_unique_filename_sanitized}}}" }{{^last}},{{/last}}{{/group_assets}}
+      ];
+      {{/typed_asset_groups}}
       artboards: {
         {{#artboards}}
         "{{artboard_camel_case}}": {
@@ -143,4 +152,15 @@ declare global {
     };
     {{/riv_files}}
   };
+
+  type VueRiveExternalFont<F extends keyof VueRiveFilesMeta> =
+    VueRiveFilesMeta[F]['externalFontAssets'][number]['name'];
+
+  type VueRiveExternalImage<F extends keyof VueRiveFilesMeta> =
+    VueRiveFilesMeta[F]['externalImageAssets'][number]['name'];
+
+  type VueRiveStringField<
+    F extends keyof VueRiveFilesMeta,
+    M extends keyof VueRiveFilesMeta[F]['viewModel']
+  > = StringFieldOf<VueRiveFilesMeta[F]['viewModel'][M]>;
 }
