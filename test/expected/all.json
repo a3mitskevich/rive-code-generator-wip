@@ -5,15 +5,15 @@
   "runtimeCommit": "b54941983daf40b74ab4645605c107b55e20054d",
   "scripting": true,
   "language": "dart",
-  "templateSha256": "d06a1e399dd061a16e81a39070cf6e09acecdd3eeaf80fcc5c473f4f9b839d4f",
+  "templateSha256": "82bce5ca1a72a67d7b1d3e80a32f2b5f8e35b14ecd6297319a7d0b7fb7514293",
   "inputs": [
-    { "path": "samples/db_generator.riv", "sha256": "a967333bb75ffce8ed1c9a13a90c9bcb61af69a5613786ddc1d5c40bfe61cbfb" },
-    { "path": "samples/file_assets.riv", "sha256": "87aa9aab4fbc6036747c9cee0bbbac5a112a71b31ffa2566157489722d0cea0c" },
-    { "path": "samples/little_machine.riv", "sha256": "0dc144cd7289835c7285931a7a3040a0c147cca03fe61a170cd64401de14c214" },
-    { "path": "samples/nested_text.riv", "sha256": "7820f7542db9ece6c124f0a658cb5e556fbe4eb538db7febc13f8ab2ccc6556c" },
-    { "path": "samples/rating.riv", "sha256": "96664f9261a2ae51030e4f5cd446c21cc07690f3ab217fd95d19f327be6ccfbd" },
-    { "path": "samples/rewards.riv", "sha256": "455a1652230d6cf088fb1388fb6bd417f920f6092b56375211b1d714660b6398" },
-    { "path": "samples/text_runs.riv", "sha256": "59e88b33d0ebb1bbc0c6e1a3f30a531456de305967e88f8045952fca52313163" }
+    { "path": "samples/db_generator.riv", "key": "dbGenerator", "sha256": "a967333bb75ffce8ed1c9a13a90c9bcb61af69a5613786ddc1d5c40bfe61cbfb" },
+    { "path": "samples/file_assets.riv", "key": "fileAssets", "sha256": "87aa9aab4fbc6036747c9cee0bbbac5a112a71b31ffa2566157489722d0cea0c" },
+    { "path": "samples/little_machine.riv", "key": "littleMachine", "sha256": "0dc144cd7289835c7285931a7a3040a0c147cca03fe61a170cd64401de14c214" },
+    { "path": "samples/nested_text.riv", "key": "nestedText", "sha256": "7820f7542db9ece6c124f0a658cb5e556fbe4eb538db7febc13f8ab2ccc6556c" },
+    { "path": "samples/rating.riv", "key": "rating", "sha256": "96664f9261a2ae51030e4f5cd446c21cc07690f3ab217fd95d19f327be6ccfbd" },
+    { "path": "samples/rewards.riv", "key": "rewards", "sha256": "455a1652230d6cf088fb1388fb6bd417f920f6092b56375211b1d714660b6398" },
+    { "path": "samples/text_runs.riv", "key": "textRuns", "sha256": "59e88b33d0ebb1bbc0c6e1a3f30a531456de305967e88f8045952fca52313163" }
   ],
   "riveMeta": {
     "dbGenerator": {
@@ -1478,12 +1478,12 @@
                 {
                   "name": "any",
                   "type": "any",
-                  "transitions": []
+                  "transitions": ["HitboxCoins", "HitboxGems"]
                 },
                 {
                   "name": "any",
                   "type": "any",
-                  "transitions": ["HitboxCoins", "HitboxGems"]
+                  "transitions": []
                 },
                 {
                   "name": "any",
@@ -1493,7 +1493,12 @@
                 {
                   "name": "entry",
                   "type": "entry",
-                  "transitions": ["Idle"]
+                  "transitions": ["Button_Base"]
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": []
                 },
                 {
                   "name": "entry",
@@ -1503,12 +1508,7 @@
                 {
                   "name": "entry",
                   "type": "entry",
-                  "transitions": []
-                },
-                {
-                  "name": "entry",
-                  "type": "entry",
-                  "transitions": ["Button_Base"]
+                  "transitions": ["Idle"]
                 },
                 {
                   "name": "exit",

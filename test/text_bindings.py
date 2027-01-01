@@ -52,6 +52,9 @@ def check(binary, work):
         ASSETS / "script_string_converter_test.riv",
         ASSETS / "text_style_keyed_font.riv",
         ASSETS / "text_style_global_list.riv",
+        ASSETS / "text_input_scroll.riv",
+        ASSETS / "text_input_tray.riv",
+        ASSETS / "text_variation_modifier_hug.riv",
         skipped,
         unicode_file,
         SAMPLES / "text_runs.riv",
@@ -106,6 +109,19 @@ def check(binary, work):
                for d in meta["textStyleGlobalList"]["diagnostics"])
     font = meta["textStyleKeyedFont"]["textBindings"][0]
     assert not font["complete"] and "DYNAMIC_STYLE" in font["unresolved"]
+
+    for key in ("textInputScroll", "textInputTray"):
+        assert not meta[key]["complete"]
+        assert any(d["code"] == "UNSUPPORTED_TEXT_INPUT" and "objectId" in d
+                   for d in meta[key]["diagnostics"])
+    # A separate editable input does not affect the analyzed static runs.
+    assert all(b["complete"] for b in meta["textInputTray"]["textBindings"])
+    modified = meta["textVariationModifierHug"]
+    assert not modified["complete"]
+    assert any(d["code"] == "TEXT_VARIATION_MODIFIER" and d["bindingIndex"] == 0
+               for d in modified["diagnostics"])
+    run = modified["textBindings"][0]
+    assert not run["complete"] and "TEXT_VARIATION_MODIFIER" in run["unresolved"]
 
     keyed = meta["dataBindKeyframesTest"]["textBindings"][0]
     assert "BOUND_KEYFRAME" in keyed["unresolved"]

@@ -4,7 +4,12 @@
 #include <cstdio>
 #include <system_error>
 #include <thread>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#else
 #include <unistd.h>
+#endif
 
 namespace text_bindings
 {
@@ -21,7 +26,7 @@ public:
         {
             return;
         }
-        m_saved = dup(STDERR_FILENO);
+        m_saved = dup(errorFd());
         if (m_saved < 0)
         {
             return;
@@ -67,7 +72,7 @@ public:
         const bool restored = redirect(m_saved);
         if (!restored)
         {
-            close(STDERR_FILENO); // The reader still needs EOF.
+            close(errorFd()); // The reader still needs EOF.
         }
         const bool captured = m_reader.joinable();
         if (captured)
@@ -84,9 +89,31 @@ private:
     int m_saved = -1;
     bool m_warning = false;
 
+#ifdef _WIN32
+    // Keep the pipe binary so that only the original stderr translates LF.
+    static int errorFd() { return _fileno(stderr); }
+    static int dup(int fd) { return fd < 0 ? -1 : _dup(fd); }
+    static int dup2(int fd, int dest) { return _dup2(fd, dest); }
+    static int close(int fd) { return _close(fd); }
+    static int pipe(int* fds)
+    {
+        return _pipe(fds, 4096, _O_BINARY | _O_NOINHERIT);
+    }
+    static int read(int fd, char* buffer, unsigned size)
+    {
+        return _read(fd, buffer, size);
+    }
+    static int write(int fd, const char* buffer, unsigned size)
+    {
+        return _write(fd, buffer, size);
+    }
+#else
+    static int errorFd() { return STDERR_FILENO; }
+#endif
+
     static bool redirect(int fd)
     {
-        while (dup2(fd, STDERR_FILENO) < 0)
+        while (dup2(fd, errorFd()) < 0)
         {
             if (errno != EINTR)
             {
@@ -112,7 +139,7 @@ private:
                 break;
             }
             m_warning = true;
-            for (ssize_t offset = 0; offset < size;)
+            for (int offset = 0; offset < size;)
             {
                 const auto sent =
                     write(m_saved, buffer + offset, size - offset);

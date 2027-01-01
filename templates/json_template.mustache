@@ -9,12 +9,12 @@
   "templateSha256": "{{template_sha256}}",
   "inputs": [
 {{#riv_files}}
-    { "path": "{{{riv_path_json}}}", "sha256": "{{riv_sha256}}" }{{^last}},{{/last}}
+    { "path": "{{{riv_path_json}}}", "key": "{{riv_meta_key}}", "sha256": "{{riv_sha256}}" }{{^last}},{{/last}}
 {{/riv_files}}
   ],
   "riveMeta": {
 {{#riv_files}}
-    "{{riv_camel_case}}": {
+    "{{riv_meta_key}}": {
       "textBindings": {{{text_bindings_json}}},
       "complete": {{#text_bindings_complete}}true{{/text_bindings_complete}}{{^text_bindings_complete}}false{{/text_bindings_complete}},
       "diagnostics": {{{text_bindings_diagnostics_json}}},

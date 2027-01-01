@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <cerrno>
 #include <cctype>
+#include <climits>
 #include <csignal>
 #include <cstdio>
 #include <cstdint>
@@ -20,7 +21,13 @@
 #include <vector>
 
 #include <sys/stat.h>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#include <share.h>
+#else
 #include <unistd.h>
+#endif
 
 #include "CLIUTILS/CLI11.hpp"
 #include "console_output.h"
@@ -41,6 +48,7 @@
 #include "rive/generated/animation/state_machine_bool_base.hpp"
 #include "rive/generated/animation/state_machine_number_base.hpp"
 #include "rive/generated/animation/state_machine_trigger_base.hpp"
+#include "rive/text/utf.hpp"
 #include "rive/viewmodel/data_enum.hpp"
 #include "rive/viewmodel/data_enum_value.hpp"
 #include "rive/viewmodel/runtime/viewmodel_runtime.hpp"
@@ -553,7 +561,8 @@ private:
     std::unordered_set<const rive::FileAsset*> embedded;
 };
 
-static std::optional<std::string> readBinaryFile(const std::string& path)
+static std::optional<std::string> readBinaryFile(
+    const std::filesystem::path& path)
 {
     if (!std::filesystem::is_regular_file(path))
     {
@@ -583,6 +592,12 @@ static std::vector<AnimationInfo> getAnimationsFromArtboard(
     for (int i = 0; i < animationCount; i++)
     {
         auto animationInstance = artboard->animationAt(i);
+        if (!animationInstance)
+        {
+            throw std::runtime_error("Cannot read animation " +
+                                     std::to_string(i) + " on artboard " +
+                                     artboard->name());
+        }
         AnimationInfo info;
         info.name = animationInstance->name();
         if (const auto* animation = animationInstance->animation())
@@ -705,6 +720,12 @@ getStateMachinesFromArtboard(rive::ArtboardInstance* artboard)
     for (size_t i = 0; i < stateMachineCount; i++)
     {
         auto stateMachine = artboard->stateMachineAt(i);
+        if (!stateMachine)
+        {
+            throw std::runtime_error("Cannot read state machine " +
+                                     std::to_string(i) + " on artboard " +
+                                     artboard->name());
+        }
         StateMachineInfo smInfo;
         smInfo.name = stateMachine->name();
 
@@ -712,6 +733,13 @@ getStateMachinesFromArtboard(rive::ArtboardInstance* artboard)
         for (size_t j = 0; j < inputCount; j++)
         {
             auto input = stateMachine->input(j);
+            if (!input)
+            {
+                throw std::runtime_error(
+                    "Cannot read input " + std::to_string(j) +
+                    " of state machine " + std::to_string(i) + " ('" +
+                    smInfo.name + "') on artboard '" + artboard->name() + "'");
+            }
 
             std::string inputType;
             std::string defaultValue;
@@ -801,6 +829,26 @@ struct RiveInput
     std::string relativePath;
 };
 
+// POSIX filenames may contain arbitrary bytes. Check the exact encoding,
+// including overlong sequences and a literal (valid) replacement character.
+static void validatePath(const std::string& path)
+{
+    auto* cursor = reinterpret_cast<const uint8_t*>(path.data());
+    const auto* end = cursor + path.size();
+    while (cursor < end)
+    {
+        const auto* start = cursor;
+        const auto scalar = rive::UTF::NextUTF8(&cursor, end);
+        uint8_t encoded[4];
+        const auto size = rive::UTF::Encode(encoded, scalar);
+        if ((scalar >= 0xd800 && scalar <= 0xdfff) ||
+            size != cursor - start || !std::equal(start, cursor, encoded))
+        {
+            throw std::runtime_error("Path contains invalid UTF-8");
+        }
+    }
+}
+
 static std::vector<RiveInput> findRiveFiles(
     const std::vector<std::string>& paths,
     const std::filesystem::path& inputRoot)
@@ -814,12 +862,15 @@ static std::vector<RiveInput> findRiveFiles(
         if (path.extension() == ".riv" && !fs::is_directory(path))
         {
             const auto key = fs::absolute(path).lexically_normal();
-            inputs.emplace_back(key.generic_u8string(), path.string());
+            inputs.emplace_back(key.generic_u8string(), path.u8string());
+            validatePath(inputs.back().second);
         }
     };
 
-    for (const auto& path : paths)
+    for (const auto& argument : paths)
     {
+        validatePath(argument);
+        const auto path = fs::u8path(argument);
         if (fs::is_directory(path))
         {
             for (const auto& entry : fs::directory_iterator(path))
@@ -846,6 +897,7 @@ static std::vector<RiveInput> findRiveFiles(
                 "Cannot express input relative to --input-root: " + path);
         }
         files.push_back({std::move(path), relative.generic_u8string()});
+        validatePath(files.back().relativePath);
     }
     return files;
 }
@@ -1055,6 +1107,12 @@ static std::string dataTypeToString(rive::DataType type)
             return "symbolListIndex";
         case rive::DataType::assetImage:
             return "assetImage";
+        case rive::DataType::assetFont:
+            return "assetFont";
+        case rive::DataType::assetBlob:
+            return "assetBlob";
+        case rive::DataType::artboard:
+            return "artboard";
         default:
             return "unknown";
     }
@@ -1064,7 +1122,8 @@ static std::optional<RiveFileData> processRiveFile(const RiveInput& input,
                                                   bool collectText)
 {
     const auto& riveFilePath = input.path;
-    const auto bytes = readBinaryFile(riveFilePath);
+    const auto path = std::filesystem::u8path(riveFilePath);
+    const auto bytes = readBinaryFile(path);
     if (!bytes)
     {
         console::error("Unable to read Rive file: " + riveFilePath);
@@ -1113,8 +1172,7 @@ static std::optional<RiveFileData> processRiveFile(const RiveInput& input,
     {
         fileData.textBindings = text_bindings::extract(*riveFile, incomplete);
     }
-    std::filesystem::path path(riveFilePath);
-    std::string fileNameWithoutExtension = path.stem().string();
+    std::string fileNameWithoutExtension = path.stem().u8string();
     fileData.rivPath = input.relativePath;
     fileData.rivSha256 = sha256(*bytes);
     fileData.rivName = fileNameWithoutExtension;
@@ -1283,6 +1341,12 @@ static std::optional<RiveFileData> processRiveFile(const RiveInput& input,
     for (int i = 0; i < artboardCount; i++)
     {
         auto artboard = riveFile->artboardAt(i);
+        if (!artboard)
+        {
+            console::error("Cannot read artboard " + std::to_string(i) +
+                           " in " + riveFilePath);
+            return std::nullopt;
+        }
         std::string artboardName = artboard->name();
 
         std::string artboardPascalCase = toPascalCase(artboardName);
@@ -1395,10 +1459,10 @@ static std::optional<RiveFileData> processRiveFile(const RiveInput& input,
                       [](const InputInfo& a, const InputInfo& b) {
                           return a.name < b.name;
                       });
-            std::sort(sm.states.begin(), sm.states.end(),
-                      [](const StateInfo& a, const StateInfo& b) {
-                          return a.name < b.name;
-                      });
+            std::stable_sort(sm.states.begin(), sm.states.end(),
+                             [](const StateInfo& a, const StateInfo& b) {
+                                 return a.name < b.name;
+                             });
         }
 
         std::sort(artboard.textValueRuns.begin(), artboard.textValueRuns.end(),
@@ -1499,15 +1563,16 @@ static std::filesystem::file_status outputStatus(
         !std::filesystem::is_regular_file(status))
     {
         throw std::runtime_error("Expected a regular output file: " +
-                                 path.string());
+                                 path.u8string());
     }
     return status;
 }
 
 static int checkOutput(const std::string& path, const std::string& rendered)
 {
-    outputStatus(path);
-    const auto existing = readBinaryFile(path);
+    const auto output = std::filesystem::u8path(path);
+    outputStatus(output);
+    const auto existing = readBinaryFile(output);
     if (!existing)
     {
         console::error("Output is missing or unreadable: " + path);
@@ -1529,6 +1594,26 @@ static void writeOutputAtomically(const std::filesystem::path& path,
     const auto directory = path.parent_path();
     std::filesystem::create_directories(directory);
 
+#ifdef _WIN32
+    outputStatus(path);
+    auto temp = (directory / L".rive-code-generator.XXXXXX").wstring();
+    int fd = -1;
+    auto creation = _wmktemp_s(temp.data(), temp.size() + 1);
+    if (!creation)
+    {
+        creation = _wsopen_s(&fd,
+                             temp.c_str(),
+                             _O_CREAT | _O_EXCL | _O_WRONLY | _O_BINARY |
+                                 _O_NOINHERIT,
+                             _SH_DENYRW,
+                             _S_IREAD | _S_IWRITE);
+    }
+    if (creation)
+    {
+        throw std::system_error(
+            creation, std::generic_category(), path.u8string());
+    }
+#else
     // Keep existing access bits, or use the normal creation mode for new files.
     const auto status = outputStatus(path);
     mode_t mode;
@@ -1551,13 +1636,20 @@ static void writeOutputAtomically(const std::filesystem::path& path,
     {
         throw std::system_error(errno, std::generic_category(), temp);
     }
+#endif
 
     int error = 0;
     size_t offset = 0;
     while (offset < result.size())
     {
+#ifdef _WIN32
+        const auto chunk = std::min<size_t>(result.size() - offset, INT_MAX);
+        const auto count =
+            _write(fd, result.data() + offset, static_cast<unsigned>(chunk));
+#else
         const auto count =
             write(fd, result.data() + offset, result.size() - offset);
+#endif
         if (count < 0 && errno == EINTR)
         {
             continue;
@@ -1569,22 +1661,33 @@ static void writeOutputAtomically(const std::filesystem::path& path,
         }
         offset += count;
     }
+#ifdef _WIN32
+    if (!error && _commit(fd) != 0)
+    {
+        error = errno;
+    }
+    const int closeResult = _close(fd);
+#else
     if (!error && (fchmod(fd, mode) != 0 || fsync(fd) != 0))
     {
         error = errno;
     }
-    if (close(fd) != 0 && !error)
+    const int closeResult = close(fd);
+#endif
+    if (closeResult != 0 && !error)
     {
         error = errno;
     }
-    if (!error && std::rename(temp.c_str(), path.c_str()) != 0)
+    std::error_code ec(error, std::generic_category());
+    if (!ec)
     {
-        error = errno;
+        std::filesystem::rename(temp, path, ec);
     }
-    if (error)
+    if (ec)
     {
-        std::remove(temp.c_str());
-        throw std::system_error(error, std::generic_category(), path.string());
+        std::error_code ignored;
+        std::filesystem::remove(temp, ignored);
+        throw std::system_error(ec, path.u8string());
     }
 }
 
@@ -1628,7 +1731,12 @@ try
                                             {"js", Language::JavaScript}},
             CLI::ignore_case));
 
+    argv = app.ensure_utf8(argv);
     CLI11_PARSE(app, argc, argv)
+
+    validatePath(inputRoot);
+    validatePath(outputFilePath);
+    validatePath(templatePath);
 
     console::header("Rive Code Generator");
     console::Timer timer;
@@ -1637,7 +1745,8 @@ try
     std::string templateStr;
     if (!templatePath.empty())
     {
-        auto customTemplate = readBinaryFile(templatePath);
+        auto customTemplate =
+            readBinaryFile(std::filesystem::u8path(templatePath));
         if (!customTemplate)
         {
             console::error("Unable to open template file: " + templatePath);
@@ -1660,7 +1769,8 @@ try
         }
     }
 
-    const auto riveFiles = findRiveFiles(inputPaths, inputRoot);
+    const auto riveFiles =
+        findRiveFiles(inputPaths, std::filesystem::u8path(inputRoot));
 
     if (riveFiles.empty())
     {
@@ -1680,8 +1790,8 @@ try
         // Print the file name BEFORE parsing so any warnings emitted by the
         // runtime importer (e.g. duplicate asset content, written to stderr)
         // are clearly attributed to the file currently being processed.
-        std::filesystem::path p(input.path);
-        console::step(p.filename().string());
+        const auto p = std::filesystem::u8path(input.path);
+        console::step(p.filename().u8string());
 
         auto result = processRiveFile(input, collectText);
         if (result)
@@ -1743,6 +1853,7 @@ try
     // Mustache template rendering
     kainjow::mustache::data templateData;
     std::vector<kainjow::mustache::data> riveFileList;
+    std::unordered_set<std::string> usedMetaKeys;
 
     for (size_t fileIndex = 0; fileIndex < riveFileDataList.size();
          fileIndex++)
@@ -1755,6 +1866,8 @@ try
         riveFileData["riv_name"] = fileData.rivName;
         riveFileData["riv_pascal_case"] = fileData.rivPascalCase;
         riveFileData["riv_camel_case"] = fileData.rivCameCase;
+        riveFileData["riv_meta_key"] =
+            makeUnique(fileData.rivCameCase, usedMetaKeys);
         riveFileData["riv_snake_case"] = fileData.riveSnakeCase;
         riveFileData["riv_kebab_case"] = fileData.rivKebabCase;
         if (collectText)
@@ -1888,12 +2001,19 @@ try
                                        property.type == "symbolListIndex");
                 propertyTypeData.set("is_asset_image",
                                        property.type == "assetImage");
+                propertyTypeData.set("is_asset_font",
+                                     property.type == "assetFont");
+                propertyTypeData.set("is_untyped",
+                                     property.type == "assetBlob" ||
+                                         property.type == "artboard" ||
+                                         property.type == "none" ||
+                                         property.type == "unknown");
                 propertyTypeData.set("is_trigger",
                                        property.type == "trigger");
                 propertyTypeData.set("backing_name", property.backingName);
                 propertyTypeData.set("has_backing_name",
                                      !property.backingName.empty());
-                if (property.type == "enum")
+                if (property.type == "enum" && !property.backingName.empty())
                 {
                     const auto type = enumTypeNames.find(property.backingName);
                     if (type != enumTypeNames.end())
@@ -2242,10 +2362,11 @@ try
         return checkOutput(outputFilePath, result);
     }
 
-    const auto output_path = std::filesystem::absolute(outputFilePath);
+    const auto output_path =
+        std::filesystem::absolute(std::filesystem::u8path(outputFilePath));
     writeOutputAtomically(output_path, result);
 
-    console::success("Output written to: " + output_path.string());
+    console::success("Output written to: " + output_path.u8string());
     console::blank();
     console::summary("Summary: " +
                      console::pluralize(stats.files, "file") + ", " +

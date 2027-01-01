@@ -127,7 +127,7 @@ adds the following top-level fields.
 | `scripting` | Boolean indicating a build with `--with_rive_scripting` |
 | `language` | Normalized `--language` setting, `dart` by default |
 | `templateSha256` | Lowercase SHA-256 of the template bytes, including comments and whitespace |
-| `inputs` | Sorted array of objects with a relative `path` and lowercase `sha256` of the imported file bytes |
+| `inputs` | Sorted array of objects with a relative `path`, a unique `key` in `riveMeta` and lowercase `sha256` of the imported file bytes |
 
 `--input-root` defaults to the current working directory. It sets the base
 for paths in the manifest. Relative CLI arguments still resolve from the
@@ -135,7 +135,14 @@ working directory. Use the same project root on each machine. Input paths
 use `/` separators and lexical normalization, retaining symlink names and
 allowing `..` for files outside the root. The manifest uses the same input
 order as every other template. Changing the root only changes the paths.
-The manifest contains no timestamps or absolute checkout paths.
+The manifest contains no timestamps or absolute checkout paths. The CLI
+rejects invalid UTF-8 paths before replacing the output.
+
+Look up each input with `riveMeta[input.key]`. The key starts with the
+camelCase file stem. In sorted input order, each collision takes the first
+available suffix `U1`, `U2`, and so on. For example, `a-b.riv` and
+`a_b.riv` get `aB` and `aBU1`. Repeated inputs also get separate keys.
+Use `input.path` for the original filename.
 
 For `-i directory`, every run scans the directory's immediate `.riv` files.
 The rendered `inputs` list lets the byte comparison detect additions,
@@ -183,8 +190,17 @@ type ButtonText = VueRiveStringField<'rewards.riv', 'Button'>; // 'Item_Text' | 
 ```
 
 The external asset types select names from the corresponding arrays in
-`VueRiveFilesMeta`. An empty array yields `never`. `VueRiveStringField<F, M>`
-uses the same keys as the `string()` method of the selected `VueRive.ViewModel`.
+`VueRiveFilesMeta`. An empty array yields `never`. For ViewModel properties,
+`assetFont` and `assetImage` use the file's `fontAssets` and `imageAssets`
+entry types, respectively, with `null` for an unset reference. These types
+describe file metadata. The template uses `unknown` for `assetBlob`,
+`artboard`, `none` and unrecognized property types.
+
+`VueRiveStringField<F, M>` selects only properties declared as strings in
+Rive. It excludes both named and unnamed enums, even when their TypeScript
+values are strings. For example, `VueRiveStringField<'db_generator.riv', 'Pet'>`
+is just `'name'`. The existing `VueRive.ViewModel.string()` method still
+accepts string-valued enums such as `pet_type`.
 
 With TypeScript and the two libraries available, check the example from the
 repository root.
@@ -192,6 +208,18 @@ repository root.
 ```sh
 tsc --strict --noEmit --target es2022 --module esnext --moduleResolution bundler \
   examples/generated/rive-meta.d.ts test/typed_assets.ts
+```
+
+For the property type checks, include the pinned runtime fixtures.
+
+```sh
+fixtures=rive-runtime/tests/unit_tests/assets
+./build/out/release/rive_code_generator -i samples/ \
+  -i "$fixtures/data_bind_font_test.riv" -i "$fixtures/data_bind_blob_test.riv" \
+  -i "$fixtures/data_binding_artboards_test.riv" -i "$fixtures/data_binding_images_test.riv" \
+  -t templates/ts_template.mustache -o examples/generated/rive-meta.d.ts
+tsc --strict --noEmit --target es2022 --module esnext --moduleResolution bundler \
+  examples/generated/rive-meta.d.ts test/typed_assets.ts test/property_types.ts
 ```
 
 ### Text and font bindings in JSON
@@ -234,6 +262,10 @@ and UTF-8 before VM updates and conversion.
   import warnings, missing references, cycles and nesting beyond 64 hosts
   can leave the graph incomplete. Retain external text declarations in
   those cases.
+- `UNSUPPORTED_TEXT_INPUT` marks a file incomplete when an editable input
+  falls outside the text run analysis. `TEXT_VARIATION_MODIFIER` marks
+  affected runs incomplete because a modifier can change font axes within
+  the run. The exported axes describe the underlying style.
 
 To run focused checks after building with scripting, use
 `python3 test/text_bindings.py`. The checks use the Python standard library
@@ -265,6 +297,7 @@ For each Rive file `{{#riv_files}}`, the following variables are available:
 - `{{{riv_path}}}` gives the normalized relative path without HTML escaping.
 - `{{{riv_path_json}}}` gives the JSON-escaped path without surrounding quotes.
 - `{{riv_sha256}}` gives the SHA-256 of the imported bytes.
+- `{{riv_meta_key}}` gives the unique key shared by `inputs` and `riveMeta`.
 - `{{riv_name}}`: The Rive file name
 - `{{riv_pascal_case}}`: The Rive file name in PascalCase
 - `{{riv_camel_case}}`: The Rive file name in camelCase
@@ -434,6 +467,8 @@ For each Rive file `{{#riv_files}}`, the following variables are available:
         - `{{is_trigger}}`: Whether the property is a trigger
         - `{{is_symbol_list_index}}`: Whether the property is a symbol list index
         - `{{is_asset_image}}`: Whether the property is an image asset reference
+        - `{{is_asset_font}}`: Whether the property is a font asset reference
+        - `{{is_untyped}}`: Whether the TypeScript template uses `unknown` for the property
         - `{{has_backing_name}}`: Whether a view model, enum or list item type is known. The TypeScript template uses `VueRive.List` with its default `VueRive.UnknownViewModel` when the list item type is unknown.
         - `{{backing_name}}`: Name of the backing type, or an empty string. For lists the generator reads the first item of the default instance.
         - `{{backing_camel_case}}`: Backing name in camelCase

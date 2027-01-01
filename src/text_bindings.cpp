@@ -12,8 +12,11 @@
 #include "rive/nested_artboard.hpp"
 #include "rive/scripted/scripted_data_converter.hpp"
 #include "rive/text/text.hpp"
+#include "rive/text/text_input.hpp"
+#include "rive/text/text_modifier_group.hpp"
 #include "rive/text/text_style_axis.hpp"
 #include "rive/text/text_style_paint.hpp"
+#include "rive/text/text_variation_modifier.hpp"
 #include "rive/view_model_type.hpp"
 #include "rive/viewmodel/viewmodel.hpp"
 #include "rive/viewmodel/viewmodel_property_viewmodel.hpp"
@@ -22,6 +25,7 @@
 #include <cmath>
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 
 namespace text_bindings
 {
@@ -48,6 +52,8 @@ struct Definition
     bool scripts = false;
     bool missingObjects = false;
     std::vector<uint32_t> textLists;
+    std::vector<uint32_t> textInputs;
+    std::unordered_set<Text*> modifiedTexts;
     std::vector<std::pair<uint32_t, TextValueRun*>> runs;
     std::vector<std::pair<uint32_t, NestedArtboard*>> hosts;
     std::unordered_map<Core*, std::vector<TextStyleAxis*>> axes;
@@ -81,6 +87,19 @@ struct Definition
             {
                 auto* axis = obj->as<TextStyleAxis>();
                 axes[axis->parent()].push_back(axis);
+            }
+            else if (obj->is<TextInput>())
+            {
+                textInputs.push_back(id);
+            }
+            else if (obj->is<TextVariationModifier>())
+            {
+                auto* group = obj->as<TextVariationModifier>()->parent();
+                if (group && group->is<TextModifierGroup>())
+                {
+                    modifiedTexts.insert(
+                        group->as<TextModifierGroup>()->textComponent());
+                }
             }
         }
         for (auto* bind : board->dataBinds())
@@ -386,6 +405,13 @@ private:
         {
             diagnose(dynamicList, index, id);
         }
+        for (auto id : def.textInputs)
+        {
+            diagnose({"UNSUPPORTED_TEXT_INPUT",
+                      "Editable text inputs are not covered by text runs."},
+                     index,
+                     id);
+        }
         if (def.scripts)
         {
             addIssue(inherited, scriptEffect);
@@ -486,6 +512,12 @@ private:
         readStyle(def, run, binding, issues);
 
         auto* text = run->textComponent();
+        if (text && def.modifiedTexts.count(text))
+        {
+            addIssue(issues,
+                     {"TEXT_VARIATION_MODIFIER",
+                      "A text modifier can change font axes within a run."});
+        }
         if (text && def.listDriven(text))
         {
             addIssue(issues, dynamicList);

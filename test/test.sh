@@ -163,15 +163,26 @@ check_escaping() {
 
 check_typescript() {
     local out="$output_dir/metadata.d.ts"
+    local fixtures=../rive-runtime/tests/unit_tests/assets
     # rewards has unnamed states and db_generator names both an enum and a
     # model Pet. The pinned runtime fixture adds populated and empty lists.
     "$RIVE_GENERATOR" -i ../samples/ \
-        -i ../rive-runtime/tests/unit_tests/assets/recursive_lists.riv \
+        -i "$fixtures/recursive_lists.riv" \
+        -i "$fixtures/data_bind_font_test.riv" \
+        -i "$fixtures/data_bind_blob_test.riv" \
+        -i "$fixtures/data_binding_artboards_test.riv" \
+        -i "$fixtures/data_binding_images_test.riv" \
         -t ../templates/ts_template.mustache -o "$out" >/dev/null &&
         grep -Fq '"X": { name: ""; type: "other";' "$out" &&
         grep -Fq '"XU1": { name: ""; type: "other";' "$out" &&
         grep -Fq 'export type PetU1 = "Cat" | "Dog" | "Snake";' "$out" &&
         grep -Fq '"pet_type": DbGeneratorRiveFile.PetU1;' "$out" &&
+        grep -Fq '"Pet": never | "name";' "$out" &&
+        grep -Fq '"fontProperty": VueRiveFilesMeta["data_bind_font_test.riv"]["fontAssets"][number] | null;' "$out" &&
+        grep -Fq '"main_im": VueRiveFilesMeta["data_binding_images_test.riv"]["imageAssets"][number] | null;' "$out" &&
+        grep -Fq '"xml": unknown;' "$out" &&
+        grep -Fq '"ab": unknown;' "$out" &&
+        ! grep -Eq '": *;' "$out" &&
         grep -Fq '"Pet": DbGeneratorRiveFile.PetU1;' "$out" &&
         grep -Fq '"my_pet": VueRive.ViewModel<DbGeneratorRiveFile.Pet>;' "$out" &&
         grep -Fq '"children": VueRive.List;' "$out" &&
