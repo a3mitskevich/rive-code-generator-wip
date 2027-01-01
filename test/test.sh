@@ -290,6 +290,9 @@ bash manifest.sh "$RIVE_GENERATOR" "$output_dir" || status=1
 echo "Running text binding checks"
 python3 text_bindings.py "$RIVE_GENERATOR" || status=1
 
+echo "Running asset export checks"
+python3 asset_export.py "$RIVE_GENERATOR" || status=1
+
 run_check "Asset policy and binding baseline" python3 asset_policy.py
 #endregion
 
