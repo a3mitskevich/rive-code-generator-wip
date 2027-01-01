@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -188,6 +189,13 @@ class PolicyCliTests(unittest.TestCase):
         self.assertEqual(report["missingBindings"], [])
         self.assertEqual(GOLDEN.read_bytes(), original)
 
+    def test_summary_without_destinations(self):
+        stdout = self.cli("--manifest", self.input)
+        text, compact = stdout.splitlines()
+        self.assertIn("errors=0", text)
+        self.assertEqual(json.loads(compact), {"errors": 0, "warnings": 0, "groups": []})
+        self.assertFalse(self.output.exists() or self.snapshot.exists())
+
     def test_baseline_comparison_without_policy_and_no_approval_on_failure(self):
         saved = self.save("baseline.json", baseline(entry()))
         output = self.save("new.json", baseline(entry(file="keep")))
@@ -253,16 +261,44 @@ class PolicyCliTests(unittest.TestCase):
                     manifest(textBindings=[{"sources": "vm"}])):
             self.save("input.json", bad)
             self.cli(*args, status=2)
-        self.input.write_bytes(b'{"riveMeta":')
-        self.cli(*args, status=2)
+        for raw in (b'{"riveMeta":', b'{"riveMeta":{},"riveMeta":{}}',
+                    b'{"riveMeta":{},"other":NaN}'):
+            self.input.write_bytes(raw)
+            self.cli(*args, status=2)
         self.save("input.json", manifest(assets={}))
-        for bad in (baseline(entry(), entry()), baseline(entry(asset_id=12)),
+        for bad in (None, baseline(entry(), entry()), baseline(entry(asset_id=12)),
                     baseline(entry(model="")), baseline(dict(entry(), fontAssetId=1))):
             self.cli(*args, "--baseline", self.save("old.json", bad), status=2)
         self.cli("--manifest", "missing.json", status=2)
         self.cli("--policy", self.config, status=2)
         self.assertEqual(self.output.read_bytes(), b"keep")
         self.assertEqual(self.snapshot.read_bytes(), b"keep")
+
+    def test_second_replace_failure_rolls_back_first(self):
+        replace = Path.replace
+
+        def fail_on_snapshot(temp, target):
+            if target == self.snapshot:
+                raise OSError("second replace failed")
+            return replace(temp, target)
+
+        self.snapshot.write_bytes(b"old baseline")
+        for exists in (False, True):
+            if exists:
+                self.output.write_bytes(b"old report")
+            files = set(self.root.iterdir())
+            with patch.object(Path, "replace", fail_on_snapshot), self.assertRaises(OSError):
+                rive_policy.publish([(self.output, {}), (self.snapshot, baseline())])
+            self.assertEqual(set(self.root.iterdir()), files)
+            self.assertEqual(self.snapshot.read_bytes(), b"old baseline")
+            if exists:
+                self.assertEqual(self.output.read_bytes(), b"old report")
+
+    def test_symlink_loop_is_an_input_error(self):
+        loop = self.root / "loop"
+        loop.symlink_to(loop.name)
+        self.cli("--manifest", self.input, "--output", loop, status=2)
+        self.assertTrue(loop.is_symlink())
 
     def test_atomic_replacement_and_protected_paths(self):
         original = self.input.read_bytes()

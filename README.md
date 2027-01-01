@@ -308,6 +308,71 @@ To run focused checks after building with scripting, use
 `python3 test/text_bindings.py`. The checks use the Python standard library
 and fixtures from the pinned runtime checkout.
 
+### Asset policy and binding baseline
+
+Run [rive_policy.py](./tools/rive_policy.py) with Python 3 and a generated
+JSON manifest. The tool uses the standard library and leaves the manifest
+and Rive files untouched. Run the generator's `--check` separately to verify
+that the manifest is current.
+
+Record a snapshot from a known good manifest. Review the bindings before
+using that snapshot as the approved baseline in CI.
+
+```sh
+manifest=examples/generated/rive_all.json
+python3 tools/rive_policy.py --manifest "$manifest" --write-baseline bindings.json
+python3 tools/rive_policy.py --manifest "$manifest" --baseline bindings.json \
+  --policy examples/asset-policy.json --output examples/generated/diagnostics.json
+```
+
+The [example policy](./examples/asset-policy.json) requires external images,
+fonts, audio and blobs. Expect failures for samples with embedded resources
+or manifests without `storage`. Without a policy all asset types are allowed.
+The [policy schema](./schemas/asset-policy.schema.json) accepts `default`
+and overrides for `image`, `font`, `audio`, `blob`, `script`, `shader`,
+`manifest` and `other`. Scripts default to `allow` even with a stricter
+`default`. The tool checks each file's `assets` map or array once. Missing or
+unrecognized types use `other`. Only `reference` and `embedded` are known
+storage values. The tool treats all other values as `unknown`, including
+legacy entries with only `isEmbedded`. Applications verify external files
+and loader support separately.
+
+| Mode | Result |
+| --- | --- |
+| `allow` | Accept any storage |
+| `prefer-external` | Warn on `embedded` |
+| `require-external` | Fail on `embedded` or `unknown` |
+| `forbidden` | Fail for each asset of this type |
+
+The [baseline](./schemas/binding-baseline.schema.json) contains sorted,
+unique tuples of the `riveMeta` file key, model, field and string `assetId`.
+Only complete text bindings with a known `assetId`, no unresolved codes and
+a `vm` source with at least two names qualify. The last two `path.names`
+give the model and field. A change to the font slot alone has no effect.
+Duplicate entries in a supplied baseline are invalid.
+
+`--baseline` enables comparison unless `bindings.baseline` is `off`.
+Missing tuples default to `onMissing: "error"`. Use `warn` or `off` to
+relax that rule. Added tuples default to `onAdded: "allow"`. Use `warn`
+to flag additions or `off` to silence them. The full report retains both
+differences whenever comparison is enabled.
+
+Set `diagnostics.groupBy` to an ordered list of `file`, `code` or both.
+`examples` limits each summary group to 0–10 examples. A file diagnostic
+and an unresolved code for the same binding index count once per file and
+code. The stdout summary uses `text` or `json`. The default `both` prints
+text and sends JSON to `--output` when supplied, otherwise it appends a
+compact JSON line to stdout. In every format `--output` saves the full
+`groups` with all `diagnostics`, `missingBindings`, `addedBindings`,
+`errors` and `warnings`.
+
+Exit code 0 means the checks passed, possibly with warnings. Code 1 means
+the report contains errors. The report is still written, but
+`--write-baseline` only publishes a snapshot on success. Invalid inputs,
+configuration and file errors return 2. Output files are staged before
+atomic replacement. Run `python3 test/asset_policy.py` without a C++ build
+to check the policy tool in isolation.
+
 ### Template Syntax
 
 The tool uses [Mustache](https://mustache.github.io/) templating. Please refer to the [Mustache documentation](https://mustache.github.io/) for syntax details.

@@ -75,7 +75,8 @@ build/out/release/rive_code_generator -i samples/db_generator.riv -i samples/rat
   `processRiveFile`, `riv_files`. Для C++ используй корневой `.clang-format`
   (четыре пробела, 80 колонок, скобки с новой строки, `Type* value`).
 - `test/test.sh` сравнивает Help, All JSON и Rating Dart с `test/expected/`.
-  Раннер также запускает `manifest.sh` и `text_bindings.py` с Python 3.
+  Раннер также запускает `manifest.sh`, `text_bindings.py` и `asset_policy.py`
+  с Python 3.
   Для Help важен путь запуска. В All JSON входят все `.riv` из `samples/`.
   CLI сортирует абсолютные пути после лексической нормализации. Rating Dart
   проверяет внешний шаблон. Встроенный Dart проверяй отдельным вызовом CLI.
@@ -94,6 +95,20 @@ build/out/release/rive_code_generator -i samples/db_generator.riv -i samples/rat
 - Шаблон GameFrame имеет собственный контракт массивов и типов VueRive.
   Обновление генератора и миграцию потребителей TypeScript проверяй раздельно.
   В PR укажи базу, SHA runtime, команды, результаты и пример изменений вывода.
+
+## Проверка ресурсов и привязок
+
+- `python3 tools/rive_policy.py --manifest test/expected/all.json` читает готовый
+  JSON. Для отдельного прогона `python3 test/asset_policy.py` достаточно
+  стандартной библиотеки Python 3. Сборка C++ для него не нужна.
+- Сверяй правила с `schemas/asset-policy.schema.json`, примером
+  `examples/asset-policy.json` и `schemas/binding-baseline.schema.json`.
+  Для baseline используй ключ из `riveMeta`, последние два имени VM-пути и
+  строковое представление `binding.assetId`. `fontAssetId` — индекс слота.
+- Создавай снимок через `--write-baseline`. Для сравнения передавай `--baseline`.
+  В CI сохраняй полный JSON через `--output` даже при нарушениях правил (код 1).
+  При ошибке входных данных (код 2) прежние файлы должны сохраниться.
+  Проверка политики выполняется отдельно от `--check` генератора.
 
 ## Локальные исследования
 
