@@ -178,6 +178,8 @@ std::string assetExportPath(const std::string& inputKey,
             c = '_';
         }
     }
+    // .luac is an inspection copy. Wrapped Luau keeps its Rive header
+    // (including any signature) and cannot be loaded as a raw Lua chunk.
     const auto extension = format == "unknown"        ? "bin"
                            : format == "lua-bytecode" ? "luac"
                                                       : format;

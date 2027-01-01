@@ -102,6 +102,18 @@ class AssetExport(unittest.TestCase):
         self.generate(*reversed(inputs))
         self.assertEqual(self.output.read_bytes(), original)
 
+    def test_many_staged_files_in_one_directory(self):
+        # A single _wmktemp_s pattern runs out of names at 26 files on Windows.
+        source = self.work / "batch.riv"
+        payloads = [bytes([index]) for index in range(64)]
+        source.write_bytes(images(payloads))
+        assets = self.generate(source)["batch"]["imageAssets"]
+        self.assertEqual(len(assets), len(payloads))
+        self.assertEqual(len(list((self.export / "batch").iterdir())), len(payloads))
+        for asset in assets:
+            path = self.export / asset["exportedPath"]
+            self.assertEqual(path.read_bytes(), payloads[asset["index"]])
+
     def test_runtime_assets(self):
         files = [FIXTURES / name for name in ("data_bind_blob_test.riv",
                  "luau_shader_signed.riv", "animascript_audio_owner.riv")]

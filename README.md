@@ -197,8 +197,10 @@ an image named `volumePNG-7404031.png` with a WebP signature exports as
 
 Detected formats include `png`, `jpeg`, `webp`, `ttf`, `otf`, `wav`, `mp3`,
 `ogg`, `flac`, `lua-bytecode` (`.luac`), `wasm` and `rstb`. Unknown bytes
-use `.bin`. Scripts are for inspection only. The copy preserves the Rive
-header and bytecode. The pinned runtime handles its internal manifest
+use `.bin`. Scripts are for inspection only. For wrapped Luau, `.luac`
+contains the original Rive header, any signature and the bytecode. A raw
+Lua bytecode reader cannot load that file directly.
+The pinned runtime handles its internal manifest
 outside the asset table and loader, so it has no exportable slot.
 
 Export keeps the input intact. To switch storage, export the Rive file
@@ -362,10 +364,16 @@ and fixtures from the pinned runtime checkout.
 
 ### Asset policy and binding baseline
 
-Run [rive_policy.py](./tools/rive_policy.py) with Python 3 and a generated
-JSON manifest. The tool uses the standard library and leaves the manifest
-and Rive files untouched. Run the generator's `--check` separately to verify
-that the manifest is current.
+Run [rive_policy.py](./tools/rive_policy.py) with Python 3 on the full
+[`templates/json_template.mustache`](./templates/json_template.mustache)
+output before any application-specific filtering. Each file in `riveMeta`
+must contain both `assets` and `textBindings`. Empty collections are valid.
+Every declared input key must have a matching file in `riveMeta`. When
+present, `fontAssets` and `imageAssets` must match the corresponding counts
+in `assets`. Those arrays alone omit other asset types. A compact manifest
+without the full inventory or binding sources fails with exit code 2.
+The tool uses the standard library and leaves the manifest and Rive files
+untouched. Run the generator's `--check` separately to verify freshness.
 
 Record a snapshot from a known good manifest. Review the bindings before
 using that snapshot as the approved baseline in CI.
@@ -400,9 +408,12 @@ and loader support separately.
 
 The [baseline](./schemas/binding-baseline.schema.json) contains sorted,
 unique tuples of the `riveMeta` file key, model, field and string `assetId`.
+Each run must provide `sources`, `complete`, `unresolved` and `assetId`.
 Only complete text bindings with a known `assetId`, no unresolved codes and
-a `vm` source with at least two names qualify. The last two `path.names`
-give the model and field. A change to the font slot alone has no effect.
+a `vm` source with `flow: "toTarget"` and at least two names qualify.
+Changing the only such source to `toSource` or `twoWay` makes the approved
+tuple missing. The last two `path.names` give the model and field.
+A change to the font slot alone has no effect.
 Duplicate entries in a supplied baseline are invalid.
 
 `--baseline` enables comparison unless `bindings.baseline` is `off`.
@@ -423,9 +434,11 @@ compact JSON line to stdout. In every format `--output` saves the full
 Exit code 0 means the checks passed, possibly with warnings. Code 1 means
 the report contains errors. The report is still written, but
 `--write-baseline` only publishes a snapshot on success. Invalid inputs,
-configuration and file errors return 2. Output files are staged before
-atomic replacement. Run `python3 test/asset_policy.py` without a C++ build
-to check the policy tool in isolation.
+configuration, stdout and file errors return 2. The CLI writes and flushes
+the summary before staging files for atomic replacement. A broken pipe or
+encoding error leaves both destinations untouched. Check the exit code
+to confirm publication. Run `python3 test/asset_policy.py` without a C++
+build to check the policy tool in isolation.
 
 ### Template Syntax
 

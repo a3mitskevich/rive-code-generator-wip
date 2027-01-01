@@ -1564,7 +1564,11 @@ static std::filesystem::path stageOutput(const std::filesystem::path& path,
 
 #ifdef _WIN32
     outputStatus(path);
-    auto temp = (directory / L".rive-code-generator.XXXXXX").wstring();
+    // _wmktemp_s has only 26 suffixes per thread and prefix. A batch
+    // keeps every staged file until commit, so give each its own prefix.
+    static thread_local uint64_t sequence = 0;
+    const auto pattern = L".rive-" + std::to_wstring(++sequence) + L".XXXXXX";
+    auto temp = (directory / pattern).wstring();
     int fd = -1;
     auto creation = _wmktemp_s(temp.data(), temp.size() + 1);
     if (!creation)

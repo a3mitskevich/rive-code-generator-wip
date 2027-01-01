@@ -2,7 +2,7 @@
 """Check a Rive JSON manifest and compare or record approved VM bindings."""
 
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, suppress
 import json
 import os
 from pathlib import Path
@@ -95,7 +95,9 @@ def records(keys):
     return [dict(zip(BINDING_FIELDS, key)) for key in sorted(keys)]
 
 
-def asset_issues(file, assets, modes):
+def asset_issues(file, data, modes):
+    assets = data["assets"]
+    counts = {"font": 0, "image": 0}
     if isinstance(assets, dict):
         items = sorted(assets.items())
     else:
@@ -106,9 +108,14 @@ def asset_issues(file, assets, modes):
         kind = asset.get("type")
         if kind not in ASSET_TYPES:
             kind = "other"
+        if kind in counts:
+            counts[kind] += 1
         storage = asset.get("storage")
         if storage not in ("reference", "embedded"):
             storage = "unknown"
+        elif "isEmbedded" in asset:
+            expect(asset["isEmbedded"] is (storage == "embedded"),
+                   f"{where}.storage conflicts with isEmbedded")
         default = "allow" if kind == "script" else modes.get("default", "allow")
         mode = modes.get(kind, default)
         if mode == "forbidden":
@@ -124,30 +131,42 @@ def asset_issues(file, assets, modes):
                "storage": storage, "asset": key, "assetId": asset.get("assetId"),
                "message": f"{kind} {name} ({storage}) violates {mode}"}
 
+    # Typed arrays can reveal an incomplete inventory, but never count them twice.
+    for kind, count in counts.items():
+        group = kind + "Assets"
+        if group in data:
+            expect(len(array_at(data[group], f"{file}.{group}")) == count,
+                   f"{file}.assets and {group} disagree on the {kind} count")
+
 
 def vm_bindings(file, binding, where):
-    asset_id = binding.get("assetId")
+    asset_id = binding["assetId"]
     if asset_id is not None:
         expect(isinstance(asset_id, str) or
                (type(asset_id) is int and 0 <= asset_id <= 4294967295),
                f"Invalid {where}.assetId")
-    complete = binding.get("complete", True)
+    complete = binding["complete"]
     expect(isinstance(complete, bool), f"{where}.complete must be a boolean")
-    sources = array_at(binding.get("sources", []), f"{where}.sources")
+    sources = array_at(binding["sources"], f"{where}.sources")
+    expect(sources, f"{where}.sources must not be empty")
     for i, source in enumerate(sources):
         location = f"{where}.sources[{i}]"
         object_at(source, location, ("kind",))
-        if source["kind"] != "vm" or source.get("path") is None:
+        if source["kind"] != "vm":
             continue
-        path = object_at(source["path"], f"{location}.path")
+        flow = source.get("flow")
+        choice(flow, ("toTarget", "toSource", "twoWay"), f"{location}.flow")
+        path = object_at(source.get("path"), f"{location}.path")
         names = array_at(path.get("names", []), f"{location}.path.names")
-        if (complete and not binding.get("unresolved") and asset_id not in (None, "")
-                and len(names) >= 2 and all(isinstance(n, str) and n for n in names[-2:])):
+        expect(all(isinstance(n, str) for n in names), f"Invalid {location}.path.names")
+        if (flow == "toTarget" and complete and not binding["unresolved"]
+                and asset_id not in (None, "")
+                and len(names) >= 2 and all(names[-2:])):
             yield file, names[-2], names[-1], str(asset_id)
 
 
 def analyze_bindings(file, data, issues, current):
-    bindings = array_at(data.get("textBindings", []), f"{file}.textBindings")
+    bindings = array_at(data["textBindings"], f"{file}.textBindings")
     diagnostics = array_at(data.get("diagnostics", []), f"{file}.diagnostics")
     # The generator also lists each indexed diagnostic in the run's unresolved array.
     indexed = {}
@@ -171,8 +190,8 @@ def analyze_bindings(file, data, issues, current):
 
     for index, binding in enumerate(bindings):
         where = f"{file}.textBindings[{index}]"
-        object_at(binding, where)
-        for code in array_at(binding.get("unresolved", []), f"{where}.unresolved"):
+        object_at(binding, where, ("sources", "complete", "unresolved", "assetId"))
+        for code in array_at(binding["unresolved"], f"{where}.unresolved"):
             expect(isinstance(code, str) and code, f"Invalid {where}.unresolved code")
             indexed.setdefault((index, code), {
                 "file": file, "code": code, "severity": "warning",
@@ -195,19 +214,32 @@ def grouped(issues, options):
     return groups
 
 
+def analyze_manifest(manifest, modes):
+    object_at(manifest, "manifest", ("riveMeta",))
+    check_version(manifest, "manifest")
+    meta = object_at(manifest["riveMeta"], "riveMeta")
+    for i, item in enumerate(array_at(manifest.get("inputs", []), "inputs")):
+        key = object_at(item, f"inputs[{i}]", ("key",))["key"]
+        expect(isinstance(key, str) and key in meta,
+               f"Missing riveMeta entry for inputs[{i}].key {key!r}")
+    issues, current = [], set()
+    for file, data in sorted(meta.items()):
+        expect(file, "Empty riveMeta key")
+        object_at(data, f"riveMeta.{file}", ("assets", "textBindings"))
+        issues.extend(asset_issues(file, data, modes))
+        analyze_bindings(file, data, issues, current)
+    return issues, current
+
+
 def evaluate(manifest, policy, baseline=None):
     """Return a full diagnostics report and a canonical snapshot of this manifest."""
     validate_policy(policy)
     approved = approved_bindings(baseline) if baseline is not None else None
-    object_at(manifest, "manifest", ("riveMeta",))
-    check_version(manifest, "manifest")
-    meta = object_at(manifest["riveMeta"], "riveMeta")
-    issues, current = [], set()
-    for file, data in sorted(meta.items()):
-        expect(file, "Empty riveMeta key")
-        object_at(data, f"riveMeta.{file}")
-        issues.extend(asset_issues(file, data.get("assets", []), policy["assets"]))
-        analyze_bindings(file, data, issues, current)
+    try:
+        issues, current = analyze_manifest(manifest, policy["assets"])
+    except ValueError as error:
+        raise ValueError(f"{error}. Use the full generator JSON "
+                         "(-t templates/json_template.mustache).") from error
 
     rules = policy["bindings"]
     missing, added = [], []
@@ -336,8 +368,15 @@ def main():
             documents.append((args.output, report))
         if args.write_baseline and not report["errors"]:
             documents.append((args.write_baseline, current))
+        expect(sys.stdout is not None, "stdout is unavailable")
+        try:
+            print(compact, flush=True)
+        except OSError:
+            # A second failed flush during interpreter shutdown overrides exit code 2.
+            with suppress(OSError):
+                sys.stdout.close()
+            raise
         publish(documents)
-        print(compact)
         return 1 if report["errors"] else 0
     except (OSError, ValueError, RuntimeError) as error:
         # Older Python versions report symlink loops in Path.resolve as RuntimeError.

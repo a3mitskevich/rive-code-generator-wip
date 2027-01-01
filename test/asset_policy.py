@@ -29,13 +29,16 @@ def policy(**assets):
 
 
 def manifest(**data):
-    return {"schemaVersion": 1, "riveMeta": {"sample": data}}
+    file = {"assets": {}, "textBindings": [], **data}
+    return {"schemaVersion": 1, "riveMeta": {"sample": file}}
 
 
-def binding(*names, asset_id=42, **extra):
+def binding(*names, asset_id=42, flow="toTarget", **extra):
     return {
         "assetId": asset_id,
-        "sources": [{"kind": "vm", "path": {"names": list(names)}}],
+        "complete": True,
+        "unresolved": [],
+        "sources": [{"kind": "vm", "flow": flow, "path": {"names": list(names)}}],
         **extra,
     }
 
@@ -80,10 +83,24 @@ class AssetPolicyTests(unittest.TestCase):
         self.assertEqual(report["errors"], 4)
 
     def test_empty_inputs_and_assets(self):
-        for meta in ({}, {"a": {"assets": []}, "b": {"assets": {}}}):
+        for meta in ({}, {"a": {"assets": [], "textBindings": []},
+                          "b": {"assets": {}, "textBindings": []}}):
             report, current = rive_policy.evaluate({"riveMeta": meta}, policy(default="forbidden"))
             self.assertEqual(report["groups"], [])
             self.assertEqual(current, baseline())
+
+    def test_inventory_must_cover_declared_inputs_and_typed_assets(self):
+        data = manifest(fontAssets=[], imageAssets=[])
+        data["inputs"] = [{"key": "sample"}]
+        strict = policy(font="require-external")
+        report, _ = rive_policy.evaluate(data, strict)
+        self.assertEqual(report["errors"], 0)
+        data["riveMeta"]["sample"]["fontAssets"].append({"isEmbedded": True})
+        with self.assertRaisesRegex(ValueError, "assets"):
+            rive_policy.evaluate(data, strict)
+        del data["riveMeta"]["sample"]
+        with self.assertRaisesRegex(ValueError, "sample"):
+            rive_policy.evaluate(data, strict)
 
     def test_only_proven_vm_paths_and_file_asset_ids_survive(self):
         unknown = {"kind": "unknown", "path": {"names": ["Incorrect", "field"]}}
@@ -94,16 +111,29 @@ class AssetPolicyTests(unittest.TestCase):
             binding("MissingId", "text", asset_id=None, fontAssetId=1),
             binding("Unresolved", "text", unresolved=["UNRESOLVED_VM_PATH"]),
             binding("Incomplete", "text", complete=False),
-            {"assetId": 18, "sources": [unknown, {"kind": "vm"}, {"kind": "static"}]},
-            {"fontAssetId": 23, "sources": binding("NoId", "text")["sources"]},
+            binding(asset_id=18, sources=[unknown, {"kind": "static"}]),
+            binding("NoId", "text", asset_id=None, fontAssetId=23),
             binding("Знак", "数字", asset_id=0),
         ]
         runs[0]["sources"].append(binding("Another", "field")["sources"][0])
         data = manifest(textBindings=runs, complete=False)
-        data["riveMeta"]["aU1"] = {"textBindings": [binding("Nested", "text")]}
+        data["riveMeta"]["aU1"] = {"assets": {}, "textBindings": [binding("Nested", "text")]}
         _, current = rive_policy.evaluate(data, policy())
         self.assertEqual(current, baseline(entry("Nested", file="aU1"), entry("Another", "field"),
                                            entry("Nested"), entry("Знак", "数字", "0")))
+
+    def test_only_to_target_preserves_approved_binding(self):
+        data = manifest(textBindings=[binding("Model", "text")])
+        _, approved = rive_policy.evaluate(data, policy())
+        self.assertEqual(approved, baseline(entry()))
+        for flow in ("toSource", "twoWay"):
+            with self.subTest(flow=flow):
+                data["riveMeta"]["sample"]["textBindings"][0]["sources"][0]["flow"] = flow
+                report, current = rive_policy.evaluate(data, policy(), approved)
+                self.assertEqual(current, baseline())
+                self.assertEqual(report["missingBindings"], [entry()])
+                self.assertEqual(report["addedBindings"], [])
+                self.assertEqual(report["errors"], 1)
 
     def test_missing_and_added_by_full_identity(self):
         old = baseline(entry(), entry(file="removed"))
@@ -127,11 +157,13 @@ class AssetPolicyTests(unittest.TestCase):
         issue = {"code": "PATH", "severity": "warning", "message": "unknown", "bindingIndex": 0}
         data = manifest(
             diagnostics=[issue, issue, {"code": "NOTE", "severity": "info", "message": "ok"}],
-            textBindings=[{"unresolved": ["PATH", "STYLE"]}, {"unresolved": ["PATH"]}],
+            textBindings=[binding(complete=False, unresolved=["PATH", "STYLE"]),
+                          binding(complete=False, unresolved=["PATH"])],
         )
         data["riveMeta"]["another"] = {
+            "assets": {},
             "diagnostics": [dict(issue, severity="error")],
-            "textBindings": [{"unresolved": ["PATH"]}],
+            "textBindings": [binding(complete=False, unresolved=["PATH"])],
         }
         for keys, sizes in [(["file", "code"], [1, 1, 2, 1]), (["code"], [1, 3, 1]),
                             (["file"], [1, 4]), (["code", "file"], [1, 1, 2, 1])]:
@@ -195,6 +227,71 @@ class PolicyCliTests(unittest.TestCase):
         self.assertIn("errors=0", text)
         self.assertEqual(json.loads(compact), {"errors": 0, "warnings": 0, "groups": []})
         self.assertFalse(self.output.exists() or self.snapshot.exists())
+
+    def test_incomplete_manifests_do_not_publish(self):
+        args = [sys.executable, CLI, "--manifest", self.input, "--policy", EXAMPLE,
+                "--output", self.output, "--write-baseline", self.snapshot]
+        compact = {"fontAssets": [], "textBindings": [
+            {"model": "Model", "field": "text", "fontAssetId": 0, "count": 1}]}
+        typed = {"fontAssets": [{"type": "font", "isEmbedded": True}],
+                 "imageAssets": [], "textBindings": []}
+        for existing in (False, True):
+            if existing:
+                self.output.write_bytes(b"old report")
+                self.snapshot.write_bytes(b"old snapshot")
+            for file, missing in ((compact, "assets"), (typed, "assets"),
+                                  ({"assets": {}}, "textBindings"),
+                                  (dict(compact, assets={}), "sources")):
+                with self.subTest(file=file, existing=existing):
+                    self.save("input.json", {"riveMeta": {"sample": file}})
+                    result = subprocess.run(args, capture_output=True, text=True, timeout=10)
+                    self.assertEqual(result.returncode, 2, result.stdout)
+                    self.assertFalse(result.stdout)
+                    self.assertIn(missing, result.stderr)
+                    self.assertIn("templates/json_template.mustache", result.stderr)
+                    if existing:
+                        self.assertEqual(self.output.read_bytes(), b"old report")
+                        self.assertEqual(self.snapshot.read_bytes(), b"old snapshot")
+                    else:
+                        self.assertFalse(self.output.exists() or self.snapshot.exists())
+
+    def test_invalid_binding_and_storage_fields(self):
+        for field in ("complete", "sources", "unresolved", "assetId"):
+            run = binding("Model", "text")
+            del run[field]
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, field):
+                rive_policy.evaluate(manifest(textBindings=[run]), policy())
+        for flow in (None, "invalid"):
+            run = binding("Model", "text", flow=flow)
+            if flow is None:
+                del run["sources"][0]["flow"]
+            with self.subTest(flow=flow), self.assertRaisesRegex(ValueError, "flow"):
+                rive_policy.evaluate(manifest(textBindings=[run]), policy())
+        with self.assertRaisesRegex(ValueError, "storage"):
+            rive_policy.evaluate(manifest(assets=[{
+                "type": "font", "storage": "reference", "isEmbedded": True,
+            }]), policy(font="require-external"))
+
+    def test_stdout_failure_precedes_publication(self):
+        args = [sys.executable, CLI, "--manifest", self.input, "--output", self.output,
+                "--write-baseline", self.snapshot]
+        self.save("input.json", manifest(diagnostics=[
+            {"code": "NOTE", "severity": "info", "message": "Пример"}]))
+        self.output.write_bytes(b"old report")
+        self.snapshot.write_bytes(b"old snapshot")
+        read_fd, write_fd = os.pipe()
+        os.close(read_fd)
+        with os.fdopen(write_fd, "wb") as broken_pipe:
+            for stdout, encoding in ((broken_pipe, "utf-8"), (subprocess.PIPE, "ascii")):
+                with self.subTest(encoding=encoding):
+                    result = subprocess.run(args, stdout=stdout, stderr=subprocess.PIPE,
+                                            env=dict(os.environ, PYTHONIOENCODING=encoding),
+                                            timeout=10)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertTrue(result.stderr)
+                    self.assertNotIn(b"Traceback", result.stderr)
+                    self.assertEqual(self.output.read_bytes(), b"old report")
+                    self.assertEqual(self.snapshot.read_bytes(), b"old snapshot")
 
     def test_baseline_comparison_without_policy_and_no_approval_on_failure(self):
         saved = self.save("baseline.json", baseline(entry()))
