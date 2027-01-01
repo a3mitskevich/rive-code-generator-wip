@@ -21,11 +21,17 @@
       "assets": {
 {{#assets}}
         "{{asset_camel_case}}": {
+          "index": {{asset_index}},
           "name": "{{{asset_name_sanitized}}}",
           "type": "{{asset_type}}",
           "assetId": "{{asset_id}}",
           "uniqueFilename": "{{{asset_unique_filename_sanitized}}}",
           "isEmbedded": {{#asset_is_embedded}}true{{/asset_is_embedded}}{{^asset_is_embedded}}false{{/asset_is_embedded}},
+          "storage": "{{asset_storage}}",
+          "size": {{#asset_is_embedded}}{{asset_size}}{{/asset_is_embedded}}{{^asset_is_embedded}}null{{/asset_is_embedded}},
+          "format": {{#asset_is_embedded}}"{{asset_format}}"{{/asset_is_embedded}}{{^asset_is_embedded}}null{{/asset_is_embedded}},
+          "externalizable": {{#asset_externalizable}}true{{/asset_externalizable}}{{^asset_externalizable}}false{{/asset_externalizable}},{{#asset_exported_path}}
+          "exportedPath": "{{asset_exported_path}}",{{/asset_exported_path}}
           "width": {{asset_width}},
           "height": {{asset_height}},
           "cdnUuid": "{{asset_cdn_uuid}}",
@@ -42,6 +48,11 @@
           "assetId": "{{asset_id}}",
           "uniqueFilename": "{{{asset_unique_filename_sanitized}}}",
           "isEmbedded": {{#asset_is_embedded}}true{{/asset_is_embedded}}{{^asset_is_embedded}}false{{/asset_is_embedded}},
+          "storage": "{{asset_storage}}",
+          "size": {{#asset_is_embedded}}{{asset_size}}{{/asset_is_embedded}}{{^asset_is_embedded}}null{{/asset_is_embedded}},
+          "format": {{#asset_is_embedded}}"{{asset_format}}"{{/asset_is_embedded}}{{^asset_is_embedded}}null{{/asset_is_embedded}},
+          "externalizable": {{#asset_externalizable}}true{{/asset_externalizable}}{{^asset_externalizable}}false{{/asset_externalizable}},{{#asset_exported_path}}
+          "exportedPath": "{{asset_exported_path}}",{{/asset_exported_path}}
           "width": {{asset_width}},
           "height": {{asset_height}}
         }{{^last}},{{/last}}{{/group_assets}}

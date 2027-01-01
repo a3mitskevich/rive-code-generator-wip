@@ -5,7 +5,7 @@
   "runtimeCommit": "b54941983daf40b74ab4645605c107b55e20054d",
   "scripting": true,
   "language": "dart",
-  "templateSha256": "82bce5ca1a72a67d7b1d3e80a32f2b5f8e35b14ecd6297319a7d0b7fb7514293",
+  "templateSha256": "10cd55ad32f8c63425c4df4fc687f2916f1c5234cfbc162dd29dc3421c9447ce",
   "inputs": [
     { "path": "samples/db_generator.riv", "key": "dbGenerator", "sha256": "a967333bb75ffce8ed1c9a13a90c9bcb61af69a5613786ddc1d5c40bfe61cbfb" },
     { "path": "samples/file_assets.riv", "key": "fileAssets", "sha256": "87aa9aab4fbc6036747c9cee0bbbac5a112a71b31ffa2566157489722d0cea0c" },
@@ -182,22 +182,32 @@
       "diagnostics": [],
       "assets": {
         "inter": {
+          "index": 0,
           "name": "Inter",
           "type": "font",
           "assetId": "594377",
           "uniqueFilename": "Inter-594377.ttf",
           "isEmbedded": false,
+          "storage": "reference",
+          "size": null,
+          "format": null,
+          "externalizable": true,
           "width": 0,
           "height": 0,
           "cdnUuid": "",
           "cdnBaseUrl": "https://public.rive.app/cdn/uuid"
         },
         "customImage": {
+          "index": 1,
           "name": "custom_image",
           "type": "image",
           "assetId": "2472778",
           "uniqueFilename": "custom_image-2472778.png",
           "isEmbedded": false,
+          "storage": "reference",
+          "size": null,
+          "format": null,
+          "externalizable": true,
           "width": 800,
           "height": 168,
           "cdnUuid": "",
@@ -212,6 +222,10 @@
           "assetId": "594377",
           "uniqueFilename": "Inter-594377.ttf",
           "isEmbedded": false,
+          "storage": "reference",
+          "size": null,
+          "format": null,
+          "externalizable": true,
           "width": 0,
           "height": 0
         }
@@ -224,6 +238,10 @@
           "assetId": "2472778",
           "uniqueFilename": "custom_image-2472778.png",
           "isEmbedded": false,
+          "storage": "reference",
+          "size": null,
+          "format": null,
+          "externalizable": true,
           "width": 800,
           "height": 168
         }
@@ -236,6 +254,10 @@
           "assetId": "594377",
           "uniqueFilename": "Inter-594377.ttf",
           "isEmbedded": false,
+          "storage": "reference",
+          "size": null,
+          "format": null,
+          "externalizable": true,
           "width": 0,
           "height": 0
         }
@@ -248,6 +270,10 @@
           "assetId": "2472778",
           "uniqueFilename": "custom_image-2472778.png",
           "isEmbedded": false,
+          "storage": "reference",
+          "size": null,
+          "format": null,
+          "externalizable": true,
           "width": 800,
           "height": 168
         }
@@ -479,11 +505,16 @@
       "diagnostics": [],
       "assets": {
         "inter": {
+          "index": 0,
           "name": "Inter",
           "type": "font",
           "assetId": "594377",
           "uniqueFilename": "Inter-594377.ttf",
           "isEmbedded": false,
+          "storage": "reference",
+          "size": null,
+          "format": null,
+          "externalizable": true,
           "width": 0,
           "height": 0,
           "cdnUuid": "",
@@ -498,6 +529,10 @@
           "assetId": "594377",
           "uniqueFilename": "Inter-594377.ttf",
           "isEmbedded": false,
+          "storage": "reference",
+          "size": null,
+          "format": null,
+          "externalizable": true,
           "width": 0,
           "height": 0
         }
@@ -512,6 +547,10 @@
           "assetId": "594377",
           "uniqueFilename": "Inter-594377.ttf",
           "isEmbedded": false,
+          "storage": "reference",
+          "size": null,
+          "format": null,
+          "externalizable": true,
           "width": 0,
           "height": 0
         }
@@ -1066,33 +1105,48 @@
       ],
       "assets": {
         "doHyeon": {
+          "index": 1,
           "name": "Do Hyeon",
           "type": "font",
           "assetId": "36489",
           "uniqueFilename": "Do Hyeon-36489.ttf",
           "isEmbedded": true,
+          "storage": "embedded",
+          "size": 118256,
+          "format": "ttf",
+          "externalizable": true,
           "width": 0,
           "height": 0,
           "cdnUuid": "",
           "cdnBaseUrl": "https://public.rive.app/cdn/uuid"
         },
         "mochiyPopOne": {
+          "index": 0,
           "name": "Mochiy Pop One",
           "type": "font",
           "assetId": "37631",
           "uniqueFilename": "Mochiy Pop One-37631.ttf",
           "isEmbedded": true,
+          "storage": "embedded",
+          "size": 63896,
+          "format": "ttf",
+          "externalizable": true,
           "width": 0,
           "height": 0,
           "cdnUuid": "",
           "cdnBaseUrl": "https://public.rive.app/cdn/uuid"
         },
         "oxanium": {
+          "index": 2,
           "name": "Oxanium",
           "type": "font",
           "assetId": "38140",
           "uniqueFilename": "Oxanium-38140.ttf",
           "isEmbedded": true,
+          "storage": "embedded",
+          "size": 2620,
+          "format": "ttf",
+          "externalizable": true,
           "width": 0,
           "height": 0,
           "cdnUuid": "",
@@ -1107,6 +1161,10 @@
           "assetId": "36489",
           "uniqueFilename": "Do Hyeon-36489.ttf",
           "isEmbedded": true,
+          "storage": "embedded",
+          "size": 118256,
+          "format": "ttf",
+          "externalizable": true,
           "width": 0,
           "height": 0
         },
@@ -1117,6 +1175,10 @@
           "assetId": "37631",
           "uniqueFilename": "Mochiy Pop One-37631.ttf",
           "isEmbedded": true,
+          "storage": "embedded",
+          "size": 63896,
+          "format": "ttf",
+          "externalizable": true,
           "width": 0,
           "height": 0
         },
@@ -1127,6 +1189,10 @@
           "assetId": "38140",
           "uniqueFilename": "Oxanium-38140.ttf",
           "isEmbedded": true,
+          "storage": "embedded",
+          "size": 2620,
+          "format": "ttf",
+          "externalizable": true,
           "width": 0,
           "height": 0
         }
@@ -2214,11 +2280,16 @@
       "diagnostics": [],
       "assets": {
         "inter": {
+          "index": 0,
           "name": "Inter",
           "type": "font",
           "assetId": "594377",
           "uniqueFilename": "Inter-594377.ttf",
           "isEmbedded": true,
+          "storage": "embedded",
+          "size": 35388,
+          "format": "ttf",
+          "externalizable": true,
           "width": 0,
           "height": 0,
           "cdnUuid": "",
@@ -2233,6 +2304,10 @@
           "assetId": "594377",
           "uniqueFilename": "Inter-594377.ttf",
           "isEmbedded": true,
+          "storage": "embedded",
+          "size": 35388,
+          "format": "ttf",
+          "externalizable": true,
           "width": 0,
           "height": 0
         }

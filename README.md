@@ -162,6 +162,58 @@ detect only what changes the rendered bytes. Include the manifest fields
 below in a custom template to track changes to the corresponding inputs
 or settings.
 
+### Asset inventory and export
+
+The [asset inventory schema](./templates/asset_inventory.schema.json) covers
+the JSON `assets` map and all four font and image arrays. Each entry has the
+original zero-based `index`, even when the template sorts or filters entries.
+The map adds a suffix to duplicate names. The arrays retain original names.
+
+| Field | Meaning |
+| --- | --- |
+| `storage` | `embedded` for nonempty bytes observed by the loader, `reference` for an empty callback, `unknown` if no callback was observed |
+| `isEmbedded` | True exactly when `storage` is `embedded` |
+| `size` | Number of embedded bytes, otherwise `null` |
+| `format` | Format detected from embedded bytes, `unknown` for an unrecognized signature, `null` without bytes |
+| `externalizable` | True for image, font, audio and blob. A blob requires an application adapter. Script, shader, manifest and unknown types return false |
+| `exportedPath` | Present only for an exported asset, relative to the export directory with `/` separators |
+
+Use a fresh export directory for each run. This example writes
+`examples/generated/assets/textRuns/0-Inter-594377.ttf`. The external Inter
+in `nested_text.riv` has no file to export.
+
+```sh
+./build/out/release/rive_code_generator -i samples/text_runs.riv -i samples/nested_text.riv \
+  -t templates/json_template.mustache -o examples/generated/inventory.json \
+  --export-assets examples/generated/assets
+```
+
+Paths follow `<input key>/<index>-<sanitized unique name>.<extension>`.
+The generator replaces characters outside ASCII letters, digits, `-` and
+`_` in the filename stem with `_` and limits the stem to 180 bytes.
+`uniqueFilename` retains the runtime's original extension. For example,
+an image named `volumePNG-7404031.png` with a WebP signature exports as
+`6-volumePNG-7404031.webp` when its slot is 6.
+
+Detected formats include `png`, `jpeg`, `webp`, `ttf`, `otf`, `wav`, `mp3`,
+`ogg`, `flac`, `lua-bytecode` (`.luac`), `wasm` and `rstb`. Unknown bytes
+use `.bin`. Scripts are for inspection only. The copy preserves the Rive
+header and bytecode. The pinned runtime handles its internal manifest
+outside the asset table and loader, so it has no exportable slot.
+
+Export keeps the input intact. To switch storage, export the Rive file
+as Referenced in the editor and provide a loader in the application.
+The CLI never fetches references or verifies the application's loader.
+
+The CLI stages all writes before publishing assets using hard links and
+renaming the rendered output last. Existing asset paths and symlinks at
+the export root or an input key cause an error. On a write or publication
+error the CLI rolls back new files and keeps the previous output. Use a
+local filesystem with hard-link support and a trusted destination. Readers
+can see assets before the final rename, and a crash can interrupt cleanup.
+`--check` rejects `--export-assets`. For read-only CI comparisons, generate
+and check a separate inventory without export paths.
+
 ### Typed assets and ViewModel fields
 
 The JSON and TypeScript templates keep the existing `assets` map and add four
@@ -326,8 +378,10 @@ python3 tools/rive_policy.py --manifest "$manifest" --baseline bindings.json \
 ```
 
 The [example policy](./examples/asset-policy.json) requires external images,
-fonts, audio and blobs. Expect failures for samples with embedded resources
-or manifests without `storage`. Without a policy all asset types are allowed.
+fonts, audio and blobs. It allows scripts. Running [asset export](#asset-inventory-and-export)
+leaves `storage` unchanged, so an exported copy still counts as embedded.
+Expect failures for samples with embedded fonts or older manifests without
+`storage`. Without a policy all asset types are allowed.
 The [policy schema](./schemas/asset-policy.schema.json) accepts `default`
 and overrides for `image`, `font`, `audio`, `blob`, `script`, `shader`,
 `manifest` and `other`. Scripts default to `allow` even with a stricter
@@ -437,6 +491,9 @@ For each Rive file `{{#riv_files}}`, the following variables are available:
   - `{{asset_width}}`: Width of the asset (for image assets)
   - `{{asset_height}}`: Height of the asset (for image assets)
   - `{{asset_is_embedded}}` is true when the runtime receives nonempty in-band bytes.
+  - `{{asset_storage}}` and `{{asset_externalizable}}` expose storage and loader support.
+  - `{{asset_size}}` and `{{asset_format}}` are available for embedded bytes.
+  - `{{asset_exported_path}}` is set only when exporting that asset.
   - `{{asset_unique_filename}}`: Unique filename for the asset
   - `{{asset_cdn_uuid}}`: CDN UUID of the asset
   - `{{asset_cdn_base_url}}`: CDN base URL of the asset

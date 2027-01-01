@@ -75,8 +75,8 @@ build/out/release/rive_code_generator -i samples/db_generator.riv -i samples/rat
   `processRiveFile`, `riv_files`. Для C++ используй корневой `.clang-format`
   (четыре пробела, 80 колонок, скобки с новой строки, `Type* value`).
 - `test/test.sh` сравнивает Help, All JSON и Rating Dart с `test/expected/`.
-  Раннер также запускает `manifest.sh`, `text_bindings.py` и `asset_policy.py`
-  с Python 3.
+  Раннер также запускает `manifest.sh` и три проверки на Python 3
+  (`text_bindings.py`, `asset_export.py`, `asset_policy.py`).
   Для Help важен путь запуска. В All JSON входят все `.riv` из `samples/`.
   CLI сортирует абсолютные пути после лексической нормализации. Rating Dart
   проверяет внешний шаблон. Встроенный Dart проверяй отдельным вызовом CLI.
@@ -84,6 +84,13 @@ build/out/release/rive_code_generator -i samples/db_generator.riv -i samples/rat
   для строгой проверки типов и коллизий. В наборах с коллизиями поле `metaKey`
   в `VueRiveFilesMeta` соответствует ключу `inputs[].key` манифеста.
   Manifest проверяй повторным вызовом с `--check`: он не должен ничего записывать.
+- Инвентаризацию проверяй по `templates/asset_inventory.schema.json`. Для
+  `--export-assets <dir>` используй новый каталог с поддержкой жёстких ссылок.
+  Генератор отклоняет повторную запись ресурса и сочетание экспорта с `--check`.
+  Для отдельной проверки выполни
+  `python3 test/asset_export.py build/out/debug/rive_code_generator`.
+  Сравнивай с исходными байтами из `FileAssetLoader`. Расширение
+  `uniqueFilename` может расходиться с фактическим форматом.
 - Читай результаты всех трёх тестов. Исходный раннер возвращал статус последнего.
   На `1d1607c` эталон JSON устарел, на `ee048cb` раннер ищет старый путь.
   При намеренной смене формата выполни `(cd test && ./test.sh --update-expected)`,

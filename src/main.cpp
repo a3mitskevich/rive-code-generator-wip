@@ -30,6 +30,7 @@
 #endif
 
 #include "CLIUTILS/CLI11.hpp"
+#include "asset_inventory.hpp"
 #include "console_output.h"
 #include "default_template.h"
 #include "generator_version.h"
@@ -40,11 +41,8 @@
 #include "rive/animation/linear_animation_instance.hpp"
 #include "rive/animation/state_machine_input_instance.hpp"
 #include "rive/animation/state_machine_instance.hpp"
-#include "rive/assets/audio_asset.hpp"
-#include "rive/assets/font_asset.hpp"
 #include "rive/assets/image_asset.hpp"
 #include "rive/file.hpp"
-#include "rive/file_asset_loader.hpp"
 #include "rive/generated/animation/state_machine_bool_base.hpp"
 #include "rive/generated/animation/state_machine_number_base.hpp"
 #include "rive/generated/animation/state_machine_trigger_base.hpp"
@@ -139,12 +137,12 @@ struct AssetInfo
     std::string originalName;
     size_t index = 0;
     std::string type;
-    std::string fileExtension;
+    AssetContent content;
     std::string assetId;
     std::string cdnUuid;
     std::string cdnBaseUrl;
     std::string uniqueFilename;
-    bool isEmbedded = false;
+    std::string exportedPath;
     float width = 0.f;
     float height = 0.f;
 };
@@ -535,31 +533,6 @@ static void describeLayerState(const rive::LayerState* state,
         outType = "other";
     }
 }
-
-// Local external assets can have an empty CDN UUID, just like embedded ones.
-// Observe the actual bytes and leave normal decoding to the runtime.
-class AssetContentTracker final : public rive::FileAssetLoader
-{
-public:
-    bool loadContents(rive::FileAsset& asset,
-                      rive::Span<const uint8_t> inBandBytes,
-                      rive::Factory*) override
-    {
-        if (!inBandBytes.empty())
-        {
-            embedded.insert(&asset);
-        }
-        return false;
-    }
-
-    bool isEmbedded(const rive::FileAsset* asset) const
-    {
-        return embedded.count(asset) != 0;
-    }
-
-private:
-    std::unordered_set<const rive::FileAsset*> embedded;
-};
 
 static std::optional<std::string> readBinaryFile(
     const std::filesystem::path& path)
@@ -1028,9 +1001,8 @@ getNestedTextValueRunPathsFromArtboard(
     return nestedTextValueRunsInfo;
 }
 
-static std::vector<AssetInfo> getAssetsFromFile(
-    rive::File* file,
-    const AssetContentTracker& tracker)
+static std::vector<AssetInfo> getAssetsFromFile(rive::File* file,
+                                                AssetContentTracker& tracker)
 {
     std::vector<AssetInfo> assetsInfo;
     std::unordered_set<std::string> usedAssetNames;
@@ -1038,34 +1010,16 @@ static std::vector<AssetInfo> getAssetsFromFile(
     auto assets = file->assets();
     for (auto asset : assets)
     {
-        std::string assetType;
-        switch (asset->coreType())
-        {
-            case rive::ImageAsset::typeKey:
-                assetType = "image";
-                break;
-            case rive::FontAsset::typeKey:
-                assetType = "font";
-                break;
-            case rive::AudioAsset::typeKey:
-                assetType = "audio";
-                break;
-            default:
-                assetType = "unknown";
-                break;
-        }
-
         AssetInfo info;
         info.originalName = asset->name();
         info.name = makeUnique(info.originalName, usedAssetNames);
         info.index = assetsInfo.size(); // Original slot before sorting.
-        info.type = assetType;
-        info.fileExtension = asset->fileExtension();
+        info.type = assetType(*asset);
         info.assetId = std::to_string(asset->assetId());
         info.cdnUuid = asset->cdnUuidStr();
         info.cdnBaseUrl = asset->cdnBaseUrl();
         info.uniqueFilename = asset->uniqueFilename();
-        info.isEmbedded = tracker.isEmbedded(asset.get());
+        info.content = tracker.take(asset.get());
 
         if (asset->coreType() == rive::ImageAsset::typeKey)
         {
@@ -1074,7 +1028,7 @@ static std::vector<AssetInfo> getAssetsFromFile(
             info.height = image->height();
         }
 
-        assetsInfo.push_back(info);
+        assetsInfo.push_back(std::move(info));
     }
     return assetsInfo;
 }
@@ -1119,7 +1073,8 @@ static std::string dataTypeToString(rive::DataType type)
 }
 
 static std::optional<RiveFileData> processRiveFile(const RiveInput& input,
-                                                  bool collectText)
+                                                   bool collectText,
+                                                   bool exportAssets)
 {
     const auto& riveFilePath = input.path;
     const auto path = std::filesystem::u8path(riveFilePath);
@@ -1136,7 +1091,7 @@ static std::optional<RiveFileData> processRiveFile(const RiveInput& input,
     }
 
     rive::ImportResult importResult = rive::ImportResult::malformed;
-    auto tracker = rive::make_rcp<AssetContentTracker>();
+    auto tracker = rive::make_rcp<AssetContentTracker>(exportAssets);
     static rive::NoOpFactory gFactory;
     text_bindings::ImportWarnings warnings(collectText);
     auto riveFile = rive::File::import(
@@ -1509,7 +1464,20 @@ static void addAssetData(kainjow::mustache::data& riveFileData,
         item["asset_unique_filename"] = asset.uniqueFilename;
         item["asset_unique_filename_sanitized"] =
             sanitizeString(asset.uniqueFilename);
-        item["asset_is_embedded"] = asset.isEmbedded;
+        item["asset_is_embedded"] = asset.content.size != 0;
+        item["asset_storage"] = asset.content.storage;
+        item["asset_externalizable"] =
+            asset.type == "image" || asset.type == "font" ||
+            asset.type == "audio" || asset.type == "blob";
+        if (asset.content.size)
+        {
+            item["asset_size"] = std::to_string(asset.content.size);
+            item["asset_format"] = asset.content.format;
+        }
+        if (!asset.exportedPath.empty())
+        {
+            item["asset_exported_path"] = asset.exportedPath;
+        }
         item["asset_width"] = formatNumber(asset.width);
         item["asset_height"] = formatNumber(asset.height);
         item["last"] = false;
@@ -1525,7 +1493,8 @@ static void addAssetData(kainjow::mustache::data& riveFileData,
         for (size_t i = 0; i < assets.size(); ++i)
         {
             const auto& asset = assets[i];
-            if (asset.type == type && (!externalOnly || !asset.isEmbedded))
+            if (asset.type == type &&
+                (!externalOnly || asset.content.storage == "reference"))
             {
                 items.push_back(all[i]);
             }
@@ -1588,11 +1557,10 @@ static int checkOutput(const std::string& path, const std::string& rendered)
     return 0;
 }
 
-static void writeOutputAtomically(const std::filesystem::path& path,
-                                  const std::string& result)
+static std::filesystem::path stageOutput(const std::filesystem::path& path,
+                                         const std::string& result)
 {
     const auto directory = path.parent_path();
-    std::filesystem::create_directories(directory);
 
 #ifdef _WIN32
     outputStatus(path);
@@ -1678,18 +1646,139 @@ static void writeOutputAtomically(const std::filesystem::path& path,
     {
         error = errno;
     }
-    std::error_code ec(error, std::generic_category());
-    if (!ec)
-    {
-        std::filesystem::rename(temp, path, ec);
-    }
-    if (ec)
+    if (error)
     {
         std::error_code ignored;
         std::filesystem::remove(temp, ignored);
-        throw std::system_error(ec, path.u8string());
+        throw std::system_error(error,
+                                std::generic_category(),
+                                path.u8string());
     }
+    return temp;
 }
+
+// Stage every file alongside its destination. Publish assets exclusively,
+// then atomically replace the rendered output as the final commit step.
+class OutputBatch
+{
+    using Path = std::filesystem::path;
+    struct Pending
+    {
+        Path path;
+        Path temp;
+        bool published = false;
+    };
+
+    std::vector<Pending> assets;
+    std::vector<Path> directories;
+    Path rendered;
+    bool committed = false;
+
+    void ensureDirectory(const Path& path, bool allowSymlink)
+    {
+        namespace fs = std::filesystem;
+        auto status =
+            allowSymlink ? fs::status(path) : fs::symlink_status(path);
+        if (!fs::exists(status) && path != path.root_path())
+        {
+            ensureDirectory(path.parent_path(), true);
+            if (fs::create_directory(path))
+            {
+                directories.push_back(path);
+                return;
+            }
+            status = fs::symlink_status(path);
+        }
+        if (!fs::is_directory(status))
+        {
+            throw std::runtime_error("Expected a directory: " +
+                                     path.u8string());
+        }
+    }
+
+public:
+    void stageAssets(Path root, const std::vector<RiveFileData>& files)
+    {
+        namespace fs = std::filesystem;
+        // A trailing slash or dot would dereference a symlink before lstat.
+        while (root != root.root_path() &&
+               (root.filename().empty() || root.filename() == "."))
+        {
+            root = root.parent_path();
+        }
+        ensureDirectory(root, false);
+        for (const auto& file : files)
+        {
+            for (const auto& asset : file.assets)
+            {
+                if (asset.exportedPath.empty())
+                {
+                    continue;
+                }
+                const auto path = root / fs::u8path(asset.exportedPath);
+                ensureDirectory(path.parent_path(), false);
+                if (fs::exists(fs::symlink_status(path)))
+                {
+                    throw std::runtime_error("Asset already exists: " +
+                                             path.u8string());
+                }
+                assets.push_back({path, {}});
+                assets.back().temp = stageOutput(path, asset.content.bytes);
+            }
+        }
+    }
+
+    void commit(const Path& output, const std::string& result)
+    {
+        namespace fs = std::filesystem;
+        ensureDirectory(output.parent_path(), true);
+        const bool replacing = fs::exists(outputStatus(output));
+        rendered = stageOutput(output, result);
+        for (auto& asset : assets)
+        {
+            // Hard-link creation fails if the name is already taken, including
+            // aliases on a case-insensitive filesystem and concurrent exports.
+            fs::create_hard_link(asset.temp, asset.path);
+            asset.published = true;
+        }
+        if (!assets.empty() && !replacing &&
+            fs::exists(fs::symlink_status(output)))
+        {
+            throw std::runtime_error("Output path collision: " +
+                                     output.u8string());
+        }
+        fs::rename(rendered, output);
+        committed = true;
+    }
+
+    ~OutputBatch()
+    {
+        namespace fs = std::filesystem;
+        std::error_code ignored;
+        if (!committed && !rendered.empty())
+        {
+            fs::remove(rendered, ignored);
+        }
+        for (const auto& asset : assets)
+        {
+            if (!committed && asset.published)
+            {
+                fs::remove(asset.path, ignored);
+            }
+            if (!asset.temp.empty())
+            {
+                fs::remove(asset.temp, ignored);
+            }
+        }
+        if (!committed)
+        {
+            for (auto it = directories.rbegin(); it != directories.rend(); ++it)
+            {
+                fs::remove(*it, ignored); // Only removes empty directories.
+            }
+        }
+    }
+};
 
 int main(int argc, char* argv[])
 try
@@ -1700,6 +1789,7 @@ try
     std::string inputRoot = ".";
     std::string outputFilePath;
     std::string templatePath;
+    std::string exportRoot;
     bool check = false;
     Language language = Language::Dart; // Default to Dart
 
@@ -1716,6 +1806,11 @@ try
 
     app.add_option("-o, --output", outputFilePath, "Output file path")
         ->required();
+
+    auto* exportOption = app.add_option(
+        "--export-assets",
+        exportRoot,
+        "Export embedded asset bytes into a directory (no overwrites)");
 
     app.add_flag("--check",
                  check,
@@ -1734,6 +1829,18 @@ try
     argv = app.ensure_utf8(argv);
     CLI11_PARSE(app, argc, argv)
 
+    const bool exportAssets = exportOption->count() != 0;
+    if (check && exportAssets)
+    {
+        console::error("--check cannot be combined with --export-assets");
+        return 1;
+    }
+    if (exportAssets && exportRoot.empty())
+    {
+        console::error("--export-assets requires a directory");
+        return 1;
+    }
+    validatePath(exportRoot);
     validatePath(inputRoot);
     validatePath(outputFilePath);
     validatePath(templatePath);
@@ -1793,7 +1900,7 @@ try
         const auto p = std::filesystem::u8path(input.path);
         console::step(p.filename().u8string());
 
-        auto result = processRiveFile(input, collectText);
+        auto result = processRiveFile(input, collectText, exportAssets);
         if (result)
         {
             riveFileDataList.push_back(std::move(*result));
@@ -1817,16 +1924,18 @@ try
             int numAssets = (int)fd.assets.size();
             if (numAssets > 0)
             {
-                int images = 0, fonts = 0, audio = 0, unknown = 0;
+                int images = 0, fonts = 0, audio = 0, other = 0;
                 for (const auto& a : fd.assets)
                 {
                     if (a.type == "image") images++;
                     else if (a.type == "font") fonts++;
                     else if (a.type == "audio") audio++;
-                    else unknown++;
+                    else
+                        other++;
                 }
-                console::detail(console::pluralize(numAssets, "asset") +
-                                " (" + console::assetBreakdown(images, fonts, audio, unknown) + ")");
+                console::detail(
+                    console::pluralize(numAssets, "asset") + " (" +
+                    console::assetBreakdown(images, fonts, audio, other) + ")");
             }
 
             stats.files++;
@@ -1861,7 +1970,7 @@ try
     for (size_t fileIndex = 0; fileIndex < riveFileDataList.size();
          fileIndex++)
     {
-        const auto& fileData = riveFileDataList[fileIndex];
+        auto& fileData = riveFileDataList[fileIndex];
         kainjow::mustache::data riveFileData;
         riveFileData["riv_path"] = fileData.rivPath;
         riveFileData["riv_path_json"] = sanitizeString(fileData.rivPath);
@@ -2055,6 +2164,16 @@ try
         }
         riveFileData["view_models"] = viewmodels;
 
+        for (auto& asset : fileData.assets)
+        {
+            if (!asset.content.bytes.empty())
+            {
+                asset.exportedPath = assetExportPath(metaKey,
+                                                     asset.index,
+                                                     asset.uniqueFilename,
+                                                     asset.content.format);
+            }
+        }
         addAssetData(riveFileData, fileData.assets);
 
         std::vector<kainjow::mustache::data> artboardList;
@@ -2380,7 +2499,25 @@ try
 
     const auto output_path =
         std::filesystem::absolute(std::filesystem::u8path(outputFilePath));
-    writeOutputAtomically(output_path, result);
+    OutputBatch outputs;
+    if (exportAssets)
+    {
+        namespace fs = std::filesystem;
+        if (fs::exists(outputStatus(output_path)))
+        {
+            for (const auto& input : riveFiles)
+            {
+                if (fs::equivalent(output_path, fs::u8path(input.path)))
+                {
+                    throw std::runtime_error("Output would overwrite input: " +
+                                             input.path);
+                }
+            }
+        }
+        outputs.stageAssets(fs::absolute(fs::u8path(exportRoot)),
+                            riveFileDataList);
+    }
+    outputs.commit(output_path, result);
 
     console::success("Output written to: " + output_path.u8string());
     console::blank();

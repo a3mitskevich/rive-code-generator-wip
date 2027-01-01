@@ -100,7 +100,7 @@ inline std::string pluralize(int count, const std::string& singular)
     return std::to_string(count) + " " + singular + (count != 1 ? "s" : "");
 }
 
-inline std::string assetBreakdown(int images, int fonts, int audio, int unknown)
+inline std::string assetBreakdown(int images, int fonts, int audio, int other)
 {
     std::string result;
     auto append = [&](int count, const std::string& label) {
@@ -114,7 +114,7 @@ inline std::string assetBreakdown(int images, int fonts, int audio, int unknown)
     append(images, "images");
     append(fonts, "fonts");
     append(audio, "audio");
-    append(unknown, "unknown");
+    append(other, "other");
     return result;
 }
 
