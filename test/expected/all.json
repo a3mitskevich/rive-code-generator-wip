@@ -1,83 +1,601 @@
 {
+  "schemaVersion": 1,
+  "generatorVersion": "0.0.3-beta.2",
+  "runtimeVersion": "7.6",
+  "runtimeCommit": "b54941983daf40b74ab4645605c107b55e20054d",
+  "scripting": true,
+  "language": "dart",
+  "templateSha256": "10cd55ad32f8c63425c4df4fc687f2916f1c5234cfbc162dd29dc3421c9447ce",
+  "inputs": [
+    { "path": "samples/db_generator.riv", "key": "dbGenerator", "sha256": "a967333bb75ffce8ed1c9a13a90c9bcb61af69a5613786ddc1d5c40bfe61cbfb" },
+    { "path": "samples/file_assets.riv", "key": "fileAssets", "sha256": "87aa9aab4fbc6036747c9cee0bbbac5a112a71b31ffa2566157489722d0cea0c" },
+    { "path": "samples/little_machine.riv", "key": "littleMachine", "sha256": "0dc144cd7289835c7285931a7a3040a0c147cca03fe61a170cd64401de14c214" },
+    { "path": "samples/nested_text.riv", "key": "nestedText", "sha256": "7820f7542db9ece6c124f0a658cb5e556fbe4eb538db7febc13f8ab2ccc6556c" },
+    { "path": "samples/rating.riv", "key": "rating", "sha256": "96664f9261a2ae51030e4f5cd446c21cc07690f3ab217fd95d19f327be6ccfbd" },
+    { "path": "samples/rewards.riv", "key": "rewards", "sha256": "455a1652230d6cf088fb1388fb6bd417f920f6092b56375211b1d714660b6398" },
+    { "path": "samples/text_runs.riv", "key": "textRuns", "sha256": "59e88b33d0ebb1bbc0c6e1a3f30a531456de305967e88f8045952fca52313163" }
+  ],
   "riveMeta": {
-    "textRuns": {
+    "dbGenerator": {
+      "textBindings": [],
+      "complete": true,
+      "diagnostics": [],
+      "assets": {
+
+      },
+      "fontAssets": [
+      ],
+      "imageAssets": [
+      ],
+      "externalFontAssets": [
+      ],
+      "externalImageAssets": [
+      ],
+      "enums": {
+        "pet": {
+          "name": "Pet",
+          "values": {
+            "cat": { "key": "Cat", "value": "" },
+            "dog": { "key": "Dog", "value": "" },
+            "snake": { "key": "Snake", "value": "" }
+          }
+        }
+      },
+      "viewModels": {
+        "person": {
+          "name": "Person",
+          "instanceNames": [
+
+          ],
+          "properties": {
+            "age": {
+              "name": "age",
+              "type": "number",
+              "backingName": "",
+              "defaultValue": "0"
+            },
+            "color": {
+              "name": "color",
+              "type": "color",
+              "backingName": "",
+              "defaultValue": "-16777216"
+            },
+            "istall": {
+              "name": "isTall",
+              "type": "boolean",
+              "backingName": "",
+              "defaultValue": "false"
+            },
+            "jump": {
+              "name": "jump",
+              "type": "trigger",
+              "backingName": "",
+              "defaultValue": null
+            },
+            "myPet": {
+              "name": "my_pet",
+              "type": "viewModel",
+              "backingName": "Pet",
+              "defaultValue": null
+            },
+            "name": {
+              "name": "name",
+              "type": "string",
+              "backingName": "",
+              "defaultValue": ""
+            }
+          }
+        },
+        "pet": {
+          "name": "Pet",
+          "instanceNames": [
+
+          ],
+          "properties": {
+            "age": {
+              "name": "age",
+              "type": "number",
+              "backingName": "",
+              "defaultValue": "0"
+            },
+            "name": {
+              "name": "name",
+              "type": "string",
+              "backingName": "",
+              "defaultValue": ""
+            },
+            "petType": {
+              "name": "pet_type",
+              "type": "enum",
+              "backingName": "Pet",
+              "defaultValue": "Snake"
+            }
+          }
+        }
+      },
+      "artboards": {
+        "artboard": {
+          "name": "Artboard",
+          "width": 500,
+          "height": 500,
+          "originX": 0,
+          "originY": 0,
+          "clip": false,
+          "defaultStateMachine": "State Machine 1",
+          "boundViewModel": "Person",
+          "animations": {
+            "timeline1": {
+              "name": "Timeline 1",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            }
+          },
+          "textValueRuns": {
+
+          },
+          "nestedTextValueRuns": [
+
+          ],
+          "events": {
+
+          },
+          "stateMachines": {
+            "stateMachine1": {
+              "name": "State Machine 1",
+              "inputs": {
+
+              },
+              "states": [
+                {
+                  "name": "Timeline 1",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": ["Timeline 1"]
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "fileAssets": {
+      "textBindings": [
+        {"artboardIndex":0,"artboardName":"Artboard","instancePath":[],"runId":8,"runName":"","text":"text","styleId":4,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]}
+      ],
+      "complete": true,
+      "diagnostics": [],
       "assets": {
         "inter": {
+          "index": 0,
           "name": "Inter",
           "type": "font",
           "assetId": "594377",
+          "uniqueFilename": "Inter-594377.ttf",
+          "isEmbedded": false,
+          "storage": "reference",
+          "size": null,
+          "format": null,
+          "externalizable": true,
+          "width": 0,
+          "height": 0,
+          "cdnUuid": "",
+          "cdnBaseUrl": "https://public.rive.app/cdn/uuid"
+        },
+        "customImage": {
+          "index": 1,
+          "name": "custom_image",
+          "type": "image",
+          "assetId": "2472778",
+          "uniqueFilename": "custom_image-2472778.png",
+          "isEmbedded": false,
+          "storage": "reference",
+          "size": null,
+          "format": null,
+          "externalizable": true,
+          "width": 800,
+          "height": 168,
           "cdnUuid": "",
           "cdnBaseUrl": "https://public.rive.app/cdn/uuid"
         }
       },
+      "fontAssets": [
+        {
+          "index": 0,
+          "name": "Inter",
+          "type": "font",
+          "assetId": "594377",
+          "uniqueFilename": "Inter-594377.ttf",
+          "isEmbedded": false,
+          "storage": "reference",
+          "size": null,
+          "format": null,
+          "externalizable": true,
+          "width": 0,
+          "height": 0
+        }
+      ],
+      "imageAssets": [
+        {
+          "index": 1,
+          "name": "custom_image",
+          "type": "image",
+          "assetId": "2472778",
+          "uniqueFilename": "custom_image-2472778.png",
+          "isEmbedded": false,
+          "storage": "reference",
+          "size": null,
+          "format": null,
+          "externalizable": true,
+          "width": 800,
+          "height": 168
+        }
+      ],
+      "externalFontAssets": [
+        {
+          "index": 0,
+          "name": "Inter",
+          "type": "font",
+          "assetId": "594377",
+          "uniqueFilename": "Inter-594377.ttf",
+          "isEmbedded": false,
+          "storage": "reference",
+          "size": null,
+          "format": null,
+          "externalizable": true,
+          "width": 0,
+          "height": 0
+        }
+      ],
+      "externalImageAssets": [
+        {
+          "index": 1,
+          "name": "custom_image",
+          "type": "image",
+          "assetId": "2472778",
+          "uniqueFilename": "custom_image-2472778.png",
+          "isEmbedded": false,
+          "storage": "reference",
+          "size": null,
+          "format": null,
+          "externalizable": true,
+          "width": 800,
+          "height": 168
+        }
+      ],
+      "enums": {
+
+      },
+      "viewModels": {
+
+      },
       "artboards": {
-        "artboardNr1": {
-          "name": "Artboard-Nr1",
+        "artboard": {
+          "name": "Artboard",
+          "width": 500,
+          "height": 500,
+          "originX": 0,
+          "originY": 0,
+          "clip": true,
+          "defaultStateMachine": "State Machine 1",
+          "boundViewModel": null,
           "animations": {
-            "timeline1": "Timeline 1"
+            "timeline1": {
+              "name": "Timeline 1",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            }
           },
           "textValueRuns": {
-            "name": "gordon",
-            "surname": "hayes",
-            "run1": "Text run 1",
-            "run2": "Text run 2\n"
+
           },
           "nestedTextValueRuns": [
-            
+
           ],
-          "stateMachines": {
-            "stateMachine1": {
-              "name": "State Machine 1",
-              "inputs": {
-                
+          "events": {
+            "event": {
+              "name": "Event",
+              "type": "audio",
+
+              "assetId": "4294967295",
+              "properties": {
+
               }
             }
-          }
-        },
-        "artboardNr2": {
-          "name": "Artboard-Nr2",
-          "animations": {
-            "timeline1": "Timeline 1"
           },
-          "textValueRuns": {
-            "arboard2Unique": "Artboard 2 unique value",
-            "name": "gordon",
-            "surname": "hayes",
-            "run1": "Text run 1",
-            "run2": "Text run 2\n"
-          },
-          "nestedTextValueRuns": [
-            
-          ],
           "stateMachines": {
             "stateMachine1": {
               "name": "State Machine 1",
               "inputs": {
-                
-              }
+
+              },
+              "states": [
+                {
+                  "name": "Timeline 1",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": ["Timeline 1"]
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "littleMachine": {
+      "textBindings": [],
+      "complete": true,
+      "diagnostics": [],
+      "assets": {
+
+      },
+      "fontAssets": [
+      ],
+      "imageAssets": [
+      ],
+      "externalFontAssets": [
+      ],
+      "externalImageAssets": [
+      ],
+      "enums": {
+
+      },
+      "viewModels": {
+
+      },
+      "artboards": {
+        "newArtboard": {
+          "name": "New Artboard",
+          "width": 1920,
+          "height": 1080,
+          "originX": 0,
+          "originY": 0,
+          "clip": true,
+          "defaultStateMachine": null,
+          "boundViewModel": null,
+          "animations": {
+            "idle": {
+              "name": "Idle",
+              "fps": 60,
+              "durationSeconds": 2.7,
+              "loop": "loop",
+              "speed": 1
+            },
+            "idleLight": {
+              "name": "Idle light",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "insertData": {
+              "name": "Insert_data",
+              "fps": 60,
+              "durationSeconds": 3,
+              "loop": "loop",
+              "speed": 1
+            },
+            "work": {
+              "name": "Work",
+              "fps": 60,
+              "durationSeconds": 2.48333,
+              "loop": "oneShot",
+              "speed": 1
+            }
+          },
+          "textValueRuns": {
+
+          },
+          "nestedTextValueRuns": [
+
+          ],
+          "events": {
+
+          },
+          "stateMachines": {
+            "stateMachine1": {
+              "name": "State Machine 1",
+              "inputs": {
+                "trigger1": {
+                  "name": "Trigger 1",
+                  "type": "trigger",
+                  "defaultValue": "false"
+                }
+              },
+              "states": [
+                {
+                  "name": "Idle",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "Idle light",
+                  "type": "animation",
+                  "transitions": ["Insert_data"]
+                },
+                {
+                  "name": "Insert_data",
+                  "type": "animation",
+                  "transitions": ["Work"]
+                },
+                {
+                  "name": "Work",
+                  "type": "animation",
+                  "transitions": ["Idle light"]
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": ["Idle"]
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": ["Idle light"]
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                }
+              ]
             }
           }
         }
       }
     },
     "nestedText": {
+      "textBindings": [
+        {"artboardIndex":0,"artboardName":"Artboard1","instancePath":[],"runId":10,"runName":"Artboard1-TextRun","text":"Text on artboard 1","styleId":6,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Artboard1","instancePath":[{"id":1,"name":"","artboardIndex":1,"vmPath":null}],"runId":6,"runName":"","text":"text","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Artboard1","instancePath":[{"id":3,"name":"NestedArtboard2","artboardIndex":3,"vmPath":null}],"runId":8,"runName":"Artboard2-TextRun","text":"Text on artboard 2","styleId":4,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Artboard1","instancePath":[{"id":3,"name":"NestedArtboard2","artboardIndex":3,"vmPath":null},{"id":1,"name":"NestedArtboard3","artboardIndex":2,"vmPath":null}],"runId":6,"runName":"Artboard3-TextRun","text":"Text on artboard 3","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"ArtboardDoNotFind","instancePath":[],"runId":6,"runName":"","text":"text","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":2,"artboardName":"Artboard3","instancePath":[],"runId":6,"runName":"Artboard3-TextRun","text":"Text on artboard 3","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":3,"artboardName":"Artboard2","instancePath":[],"runId":8,"runName":"Artboard2-TextRun","text":"Text on artboard 2","styleId":4,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":3,"artboardName":"Artboard2","instancePath":[{"id":1,"name":"NestedArtboard3","artboardIndex":2,"vmPath":null}],"runId":6,"runName":"Artboard3-TextRun","text":"Text on artboard 3","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]}
+      ],
+      "complete": true,
+      "diagnostics": [],
       "assets": {
         "inter": {
+          "index": 0,
           "name": "Inter",
           "type": "font",
           "assetId": "594377",
+          "uniqueFilename": "Inter-594377.ttf",
+          "isEmbedded": false,
+          "storage": "reference",
+          "size": null,
+          "format": null,
+          "externalizable": true,
+          "width": 0,
+          "height": 0,
           "cdnUuid": "",
           "cdnBaseUrl": "https://public.rive.app/cdn/uuid"
         }
       },
+      "fontAssets": [
+        {
+          "index": 0,
+          "name": "Inter",
+          "type": "font",
+          "assetId": "594377",
+          "uniqueFilename": "Inter-594377.ttf",
+          "isEmbedded": false,
+          "storage": "reference",
+          "size": null,
+          "format": null,
+          "externalizable": true,
+          "width": 0,
+          "height": 0
+        }
+      ],
+      "imageAssets": [
+      ],
+      "externalFontAssets": [
+        {
+          "index": 0,
+          "name": "Inter",
+          "type": "font",
+          "assetId": "594377",
+          "uniqueFilename": "Inter-594377.ttf",
+          "isEmbedded": false,
+          "storage": "reference",
+          "size": null,
+          "format": null,
+          "externalizable": true,
+          "width": 0,
+          "height": 0
+        }
+      ],
+      "externalImageAssets": [
+      ],
+      "enums": {
+
+      },
+      "viewModels": {
+
+      },
       "artboards": {
         "artboard1": {
           "name": "Artboard1",
+          "width": 500,
+          "height": 500,
+          "originX": 0,
+          "originY": 0,
+          "clip": true,
+          "defaultStateMachine": "State Machine 1",
+          "boundViewModel": null,
           "animations": {
-            "timeline1": "Timeline 1"
+            "timeline1": {
+              "name": "Timeline 1",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            }
           },
           "textValueRuns": {
-            "artboard1Textrun": "Text on artboard 1"
+            "artboard1Textrun": {
+              "name": "Artboard1-TextRun",
+              "text": "Text on artboard 1",
+              "fontSize": 20,
+              "lineHeight": -1,
+              "letterSpacing": 0,
+              "fontAssetId": "0",
+              "align": "left",
+              "verticalAlign": "top",
+              "sizing": "autoWidth",
+              "overflow": "visible",
+              "wrap": "wrap"
+            }
           },
           "nestedTextValueRuns": [
             {
@@ -89,62 +607,72 @@
               "path": "NestedArtboard2/NestedArtboard3"
             }
           ],
+          "events": {
+
+          },
           "stateMachines": {
             "stateMachine1": {
               "name": "State Machine 1",
               "inputs": {
-                
-              }
-            }
-          }
-        },
-        "artboarddonotfind": {
-          "name": "ArtboardDoNotFind",
-          "animations": {
-            "timeline1": "Timeline 1"
-          },
-          "textValueRuns": {
-            
-          },
-          "nestedTextValueRuns": [
-            
-          ],
-          "stateMachines": {
-            "stateMachine1": {
-              "name": "State Machine 1",
-              "inputs": {
-                
-              }
-            }
-          }
-        },
-        "artboard3": {
-          "name": "Artboard3",
-          "animations": {
-            "timeline1": "Timeline 1"
-          },
-          "textValueRuns": {
-            "artboard3Textrun": "Text on artboard 3"
-          },
-          "nestedTextValueRuns": [
-            
-          ],
-          "stateMachines": {
-            "stateMachine1": {
-              "name": "State Machine 1",
-              "inputs": {
-                
-              }
+
+              },
+              "states": [
+                {
+                  "name": "Timeline 1",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": ["Timeline 1"]
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                }
+              ]
             }
           }
         },
         "artboard2": {
           "name": "Artboard2",
+          "width": 442,
+          "height": 436,
+          "originX": 0,
+          "originY": 0,
+          "clip": false,
+          "defaultStateMachine": "State Machine 1",
+          "boundViewModel": null,
           "animations": {
-            "timeline1": "Timeline 1"
+            "timeline1": {
+              "name": "Timeline 1",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            }
           },
           "textValueRuns": {
-            "artboard2Textrun": "Text on artboard 2"
+            "artboard2Textrun": {
+              "name": "Artboard2-TextRun",
+              "text": "Text on artboard 2",
+              "fontSize": 20,
+              "lineHeight": -1,
+              "letterSpacing": 0,
+              "fontAssetId": "0",
+              "align": "left",
+              "verticalAlign": "top",
+              "sizing": "autoWidth",
+              "overflow": "visible",
+              "wrap": "wrap"
+            }
           },
           "nestedTextValueRuns": [
             {
@@ -152,39 +680,287 @@
               "path": "NestedArtboard3"
             }
           ],
+          "events": {
+
+          },
           "stateMachines": {
             "stateMachine1": {
               "name": "State Machine 1",
               "inputs": {
-                
-              }
+
+              },
+              "states": [
+                {
+                  "name": "Timeline 1",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": ["Timeline 1"]
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                }
+              ]
+            }
+          }
+        },
+        "artboard3": {
+          "name": "Artboard3",
+          "width": 378,
+          "height": 343,
+          "originX": 0,
+          "originY": 0,
+          "clip": false,
+          "defaultStateMachine": "State Machine 1",
+          "boundViewModel": null,
+          "animations": {
+            "timeline1": {
+              "name": "Timeline 1",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            }
+          },
+          "textValueRuns": {
+            "artboard3Textrun": {
+              "name": "Artboard3-TextRun",
+              "text": "Text on artboard 3",
+              "fontSize": 20,
+              "lineHeight": -1,
+              "letterSpacing": 0,
+              "fontAssetId": "0",
+              "align": "left",
+              "verticalAlign": "top",
+              "sizing": "autoWidth",
+              "overflow": "visible",
+              "wrap": "wrap"
+            }
+          },
+          "nestedTextValueRuns": [
+
+          ],
+          "events": {
+
+          },
+          "stateMachines": {
+            "stateMachine1": {
+              "name": "State Machine 1",
+              "inputs": {
+
+              },
+              "states": [
+                {
+                  "name": "Timeline 1",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": ["Timeline 1"]
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                }
+              ]
+            }
+          }
+        },
+        "artboarddonotfind": {
+          "name": "ArtboardDoNotFind",
+          "width": 187,
+          "height": 246,
+          "originX": 0,
+          "originY": 0,
+          "clip": false,
+          "defaultStateMachine": "State Machine 1",
+          "boundViewModel": null,
+          "animations": {
+            "timeline1": {
+              "name": "Timeline 1",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            }
+          },
+          "textValueRuns": {
+
+          },
+          "nestedTextValueRuns": [
+
+          ],
+          "events": {
+
+          },
+          "stateMachines": {
+            "stateMachine1": {
+              "name": "State Machine 1",
+              "inputs": {
+
+              },
+              "states": [
+                {
+                  "name": "Timeline 1",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": ["Timeline 1"]
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                }
+              ]
             }
           }
         }
       }
     },
     "rating": {
+      "textBindings": [],
+      "complete": true,
+      "diagnostics": [],
       "assets": {
-        
+
+      },
+      "fontAssets": [
+      ],
+      "imageAssets": [
+      ],
+      "externalFontAssets": [
+      ],
+      "externalImageAssets": [
+      ],
+      "enums": {
+
+      },
+      "viewModels": {
+
       },
       "artboards": {
         "complete": {
           "name": "Complete",
+          "width": 500,
+          "height": 500,
+          "originX": 0,
+          "originY": 0,
+          "clip": true,
+          "defaultStateMachine": null,
+          "boundViewModel": null,
           "animations": {
-            "thumbnail": "Thumbnail",
-            "n5Stars": "5_stars",
-            "n4Stars": "4_stars",
-            "n3Stars": "3_stars",
-            "n2Stars": "2_stars",
-            "n1Star": "1_star",
-            "idleEmpty": "Idle_empty"
+            "n1Star": {
+              "name": "1_star",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "n2Stars": {
+              "name": "2_stars",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "n3Stars": {
+              "name": "3_stars",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "n4Stars": {
+              "name": "4_stars",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "n5Stars": {
+              "name": "5_stars",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "idleEmpty": {
+              "name": "Idle_empty",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "thumbnail": {
+              "name": "Thumbnail",
+              "fps": 60,
+              "durationSeconds": 6,
+              "loop": "loop",
+              "speed": 1
+            }
           },
           "textValueRuns": {
-            
+
           },
           "nestedTextValueRuns": [
-            
+
           ],
+          "events": {
+            "rating": {
+              "name": "Rating",
+              "type": "general",
+
+
+              "properties": {
+
+              }
+            },
+            "gdhtrdeh": {
+              "name": "gdhtrdeh",
+              "type": "general",
+
+
+              "properties": {
+
+              }
+            },
+            "star1active": {
+              "name": "star1Active",
+              "type": "general",
+
+
+              "properties": {
+
+              }
+            }
+          },
           "stateMachines": {
             "stateMachine1": {
               "name": "State Machine 1",
@@ -194,81 +970,1589 @@
                   "type": "number",
                   "defaultValue": "0.000000"
                 }
-              }
+              },
+              "states": [
+                {
+                  "name": "1_star",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "1_star",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "1_star",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "2_stars",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "2_stars",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "2_stars",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "3_stars",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "4_stars",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "5_stars",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "Idle_empty",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": ["Idle_empty", "1_star", "2_stars", "3_stars", "4_stars", "5_stars"]
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": ["Idle_empty"]
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": []
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                }
+              ]
             }
           }
         }
       }
     },
-    "fileAssets": {
+    "rewards": {
+      "textBindings": [
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":9,"name":"","artboardIndex":1,"vmPath":{"mode":"absolute","ids":[2,9],"names":["Rewards","Energy_Bar"]}}],"runId":12,"runName":"","text":"5","styleId":9,"fontAssetId":2,"assetId":38140,"fontName":"Oxanium","axes":[{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":9,"name":"","artboardIndex":1,"vmPath":{"mode":"absolute","ids":[2,9],"names":["Rewards","Energy_Bar"]}},{"id":4,"name":"","artboardIndex":5,"vmPath":null}],"runId":4,"runName":"","text":"5","styleId":2,"fontAssetId":1,"assetId":36489,"fontName":"Do Hyeon","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[1,1],"names":["Energy_Bar","Lives"]},"flow":"toTarget","converter":{"id":1,"typeKey":490,"name":"Convert to String 1"}}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":9,"name":"","artboardIndex":1,"vmPath":{"mode":"absolute","ids":[2,9],"names":["Rewards","Energy_Bar"]}},{"id":29,"name":"","artboardIndex":5,"vmPath":null}],"runId":4,"runName":"","text":"5","styleId":2,"fontAssetId":1,"assetId":36489,"fontName":"Do Hyeon","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[1,1],"names":["Energy_Bar","Lives"]},"flow":"toTarget","converter":{"id":1,"typeKey":490,"name":"Convert to String 1"}}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":15,"name":"","artboardIndex":2,"vmPath":{"mode":"absolute","ids":[2,7],"names":["Rewards","Coin"]}}],"runId":13,"runName":"","text":"1500","styleId":11,"fontAssetId":1,"assetId":36489,"fontName":"Do Hyeon","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[0,2],"names":["Item_Icon_Value","Item_Value"]},"flow":"toTarget","converter":{"id":4,"typeKey":499,"name":"Increase_value_group"}}],"complete":false,"unresolved":["DYNAMIC_CONVERTER"]},
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":21,"name":"","artboardIndex":2,"vmPath":{"mode":"absolute","ids":[2,8],"names":["Rewards","Gem"]}}],"runId":13,"runName":"","text":"1500","styleId":11,"fontAssetId":1,"assetId":36489,"fontName":"Do Hyeon","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[0,2],"names":["Item_Icon_Value","Item_Value"]},"flow":"toTarget","converter":{"id":4,"typeKey":499,"name":"Increase_value_group"}}],"complete":false,"unresolved":["DYNAMIC_CONVERTER"]},
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":29,"name":"","artboardIndex":4,"vmPath":{"mode":"absolute","ids":[2,6],"names":["Rewards","Button"]}}],"runId":21,"runName":"","text":"Continue","styleId":19,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[2,6,0],"names":["Rewards","Button","State_1"]},"flow":"toTarget","converter":null}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":29,"name":"","artboardIndex":4,"vmPath":{"mode":"absolute","ids":[2,6],"names":["Rewards","Button"]}}],"runId":28,"runName":"","text":"You win ","styleId":26,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":29,"name":"","artboardIndex":4,"vmPath":{"mode":"absolute","ids":[2,6],"names":["Rewards","Button"]}}],"runId":29,"runName":"","text":"00","styleId":34,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[2,0],"names":["Rewards","Price_Value"]},"flow":"toTarget","converter":{"id":1,"typeKey":490,"name":"Convert to String 1"}}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":29,"name":"","artboardIndex":4,"vmPath":{"mode":"absolute","ids":[2,6],"names":["Rewards","Button"]}}],"runId":30,"runName":"","text":" ","styleId":26,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":29,"name":"","artboardIndex":4,"vmPath":{"mode":"absolute","ids":[2,6],"names":["Rewards","Button"]}}],"runId":31,"runName":"","text":"items","styleId":26,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[2,6,1],"names":["Rewards","Button","Item_Text"]},"flow":"toTarget","converter":null}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Lives 2","instancePath":[],"runId":12,"runName":"","text":"5","styleId":9,"fontAssetId":2,"assetId":38140,"fontName":"Oxanium","axes":[{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Lives 2","instancePath":[{"id":4,"name":"","artboardIndex":5,"vmPath":null}],"runId":4,"runName":"","text":"5","styleId":2,"fontAssetId":1,"assetId":36489,"fontName":"Do Hyeon","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[1,1],"names":["Energy_Bar","Lives"]},"flow":"toTarget","converter":{"id":1,"typeKey":490,"name":"Convert to String 1"}}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Lives 2","instancePath":[{"id":29,"name":"","artboardIndex":5,"vmPath":null}],"runId":4,"runName":"","text":"5","styleId":2,"fontAssetId":1,"assetId":36489,"fontName":"Do Hyeon","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[1,1],"names":["Energy_Bar","Lives"]},"flow":"toTarget","converter":{"id":1,"typeKey":490,"name":"Convert to String 1"}}],"complete":true,"unresolved":[]},
+        {"artboardIndex":2,"artboardName":"Item Value","instancePath":[],"runId":13,"runName":"","text":"1500","styleId":11,"fontAssetId":1,"assetId":36489,"fontName":"Do Hyeon","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[0,2],"names":["Item_Icon_Value","Item_Value"]},"flow":"toTarget","converter":{"id":4,"typeKey":499,"name":"Increase_value_group"}}],"complete":false,"unresolved":["DYNAMIC_CONVERTER"]},
+        {"artboardIndex":4,"artboardName":"Button","instancePath":[],"runId":21,"runName":"","text":"Continue","styleId":19,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[2,6,0],"names":["Rewards","Button","State_1"]},"flow":"toTarget","converter":null}],"complete":true,"unresolved":[]},
+        {"artboardIndex":4,"artboardName":"Button","instancePath":[],"runId":28,"runName":"","text":"You win ","styleId":26,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":4,"artboardName":"Button","instancePath":[],"runId":29,"runName":"","text":"00","styleId":34,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[2,0],"names":["Rewards","Price_Value"]},"flow":"toTarget","converter":{"id":1,"typeKey":490,"name":"Convert to String 1"}}],"complete":true,"unresolved":[]},
+        {"artboardIndex":4,"artboardName":"Button","instancePath":[],"runId":30,"runName":"","text":" ","styleId":26,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":4,"artboardName":"Button","instancePath":[],"runId":31,"runName":"","text":"items","styleId":26,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[2,6,1],"names":["Rewards","Button","Item_Text"]},"flow":"toTarget","converter":null}],"complete":true,"unresolved":[]},
+        {"artboardIndex":5,"artboardName":"Heart","instancePath":[],"runId":4,"runName":"","text":"5","styleId":2,"fontAssetId":1,"assetId":36489,"fontName":"Do Hyeon","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"unknown","path":{"mode":"absolute","ids":[1,1],"names":["Energy_Bar","Lives"]},"flow":"toTarget","converter":{"id":1,"typeKey":490,"name":"Convert to String 1"}}],"complete":false,"unresolved":["UNRESOLVED_VM_PATH"]}
+      ],
+      "complete": false,
+      "diagnostics": [
+        {"severity":"warning","code":"DYNAMIC_CONVERTER","message":"Additional converter inputs are not resolved.","artboardIndex":2,"objectId":13,"bindingIndex":3},
+        {"severity":"warning","code":"DYNAMIC_CONVERTER","message":"Additional converter inputs are not resolved.","artboardIndex":2,"objectId":13,"bindingIndex":4},
+        {"severity":"warning","code":"DYNAMIC_CONVERTER","message":"Additional converter inputs are not resolved.","artboardIndex":2,"objectId":13,"bindingIndex":13},
+        {"severity":"warning","code":"UNRESOLVED_VM_PATH","message":"The numeric path does not resolve in this VM context.","artboardIndex":5,"objectId":4,"bindingIndex":19}
+      ],
       "assets": {
-        "inter": {
-          "name": "Inter",
+        "doHyeon": {
+          "index": 1,
+          "name": "Do Hyeon",
           "type": "font",
-          "assetId": "594377",
+          "assetId": "36489",
+          "uniqueFilename": "Do Hyeon-36489.ttf",
+          "isEmbedded": true,
+          "storage": "embedded",
+          "size": 118256,
+          "format": "ttf",
+          "externalizable": true,
+          "width": 0,
+          "height": 0,
           "cdnUuid": "",
           "cdnBaseUrl": "https://public.rive.app/cdn/uuid"
         },
-        "customImage": {
-          "name": "custom_image",
-          "type": "image",
-          "assetId": "2472778",
+        "mochiyPopOne": {
+          "index": 0,
+          "name": "Mochiy Pop One",
+          "type": "font",
+          "assetId": "37631",
+          "uniqueFilename": "Mochiy Pop One-37631.ttf",
+          "isEmbedded": true,
+          "storage": "embedded",
+          "size": 63896,
+          "format": "ttf",
+          "externalizable": true,
+          "width": 0,
+          "height": 0,
+          "cdnUuid": "",
+          "cdnBaseUrl": "https://public.rive.app/cdn/uuid"
+        },
+        "oxanium": {
+          "index": 2,
+          "name": "Oxanium",
+          "type": "font",
+          "assetId": "38140",
+          "uniqueFilename": "Oxanium-38140.ttf",
+          "isEmbedded": true,
+          "storage": "embedded",
+          "size": 2620,
+          "format": "ttf",
+          "externalizable": true,
+          "width": 0,
+          "height": 0,
           "cdnUuid": "",
           "cdnBaseUrl": "https://public.rive.app/cdn/uuid"
         }
       },
+      "fontAssets": [
+        {
+          "index": 1,
+          "name": "Do Hyeon",
+          "type": "font",
+          "assetId": "36489",
+          "uniqueFilename": "Do Hyeon-36489.ttf",
+          "isEmbedded": true,
+          "storage": "embedded",
+          "size": 118256,
+          "format": "ttf",
+          "externalizable": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "index": 0,
+          "name": "Mochiy Pop One",
+          "type": "font",
+          "assetId": "37631",
+          "uniqueFilename": "Mochiy Pop One-37631.ttf",
+          "isEmbedded": true,
+          "storage": "embedded",
+          "size": 63896,
+          "format": "ttf",
+          "externalizable": true,
+          "width": 0,
+          "height": 0
+        },
+        {
+          "index": 2,
+          "name": "Oxanium",
+          "type": "font",
+          "assetId": "38140",
+          "uniqueFilename": "Oxanium-38140.ttf",
+          "isEmbedded": true,
+          "storage": "embedded",
+          "size": 2620,
+          "format": "ttf",
+          "externalizable": true,
+          "width": 0,
+          "height": 0
+        }
+      ],
+      "imageAssets": [
+      ],
+      "externalFontAssets": [
+      ],
+      "externalImageAssets": [
+      ],
+      "enums": {
+        "itemSelection": {
+          "name": "Item_Selection",
+          "values": {
+            "coin": { "key": "Coin", "value": "" },
+            "gem": { "key": "Gem", "value": "" }
+          }
+        }
+      },
+      "viewModels": {
+        "button": {
+          "name": "Button",
+          "instanceNames": [
+            "Button"
+          ],
+          "properties": {
+            "item": {
+              "name": "Item",
+              "type": "viewModel",
+              "backingName": "Item",
+              "defaultValue": null
+            },
+            "itemText": {
+              "name": "Item_Text",
+              "type": "string",
+              "backingName": "",
+              "defaultValue": "Gems"
+            },
+            "pressed": {
+              "name": "Pressed",
+              "type": "trigger",
+              "backingName": "",
+              "defaultValue": null
+            },
+            "state1": {
+              "name": "State_1",
+              "type": "string",
+              "backingName": "",
+              "defaultValue": "Continue"
+            }
+          }
+        },
+        "energyBar": {
+          "name": "Energy_Bar",
+          "instanceNames": [
+            ""
+          ],
+          "properties": {
+            "barColor": {
+              "name": "Bar_Color",
+              "type": "color",
+              "backingName": "",
+              "defaultValue": "0"
+            },
+            "energyBar": {
+              "name": "Energy_Bar",
+              "type": "number",
+              "backingName": "",
+              "defaultValue": "50"
+            },
+            "lives": {
+              "name": "Lives",
+              "type": "number",
+              "backingName": "",
+              "defaultValue": "5"
+            }
+          }
+        },
+        "item": {
+          "name": "Item",
+          "instanceNames": [
+            "Chest-instance",
+            "Coin-instance",
+            "Gem-instance"
+          ],
+          "properties": {
+            "itemSelection": {
+              "name": "Item_Selection",
+              "type": "enum",
+              "backingName": "Item_Selection",
+              "defaultValue": "Coin"
+            }
+          }
+        },
+        "itemIconValue": {
+          "name": "Item_Icon_Value",
+          "instanceNames": [
+            "Coin",
+            "Gem"
+          ],
+          "properties": {
+            "iconReact": {
+              "name": "Icon_React",
+              "type": "trigger",
+              "backingName": "",
+              "defaultValue": null
+            },
+            "itemValue": {
+              "name": "Item_Value",
+              "type": "number",
+              "backingName": "",
+              "defaultValue": "3000"
+            },
+            "propertyOfItem": {
+              "name": "Property_Of_Item",
+              "type": "viewModel",
+              "backingName": "Item",
+              "defaultValue": null
+            }
+          }
+        },
+        "rewards": {
+          "name": "Rewards",
+          "instanceNames": [
+            ""
+          ],
+          "properties": {
+            "button": {
+              "name": "Button",
+              "type": "viewModel",
+              "backingName": "Button",
+              "defaultValue": null
+            },
+            "coin": {
+              "name": "Coin",
+              "type": "viewModel",
+              "backingName": "Item_Icon_Value",
+              "defaultValue": null
+            },
+            "color": {
+              "name": "Color",
+              "type": "color",
+              "backingName": "",
+              "defaultValue": "0"
+            },
+            "energyBar": {
+              "name": "Energy_Bar",
+              "type": "viewModel",
+              "backingName": "Energy_Bar",
+              "defaultValue": null
+            },
+            "gem": {
+              "name": "Gem",
+              "type": "viewModel",
+              "backingName": "Item_Icon_Value",
+              "defaultValue": null
+            },
+            "height": {
+              "name": "Height",
+              "type": "number",
+              "backingName": "",
+              "defaultValue": "31"
+            },
+            "itemSelection": {
+              "name": "Item_Selection",
+              "type": "viewModel",
+              "backingName": "Item",
+              "defaultValue": null
+            },
+            "itemValueIcon": {
+              "name": "Item_Value_Icon",
+              "type": "viewModel",
+              "backingName": "Item_Icon_Value",
+              "defaultValue": null
+            },
+            "priceValue": {
+              "name": "Price_Value",
+              "type": "number",
+              "backingName": "",
+              "defaultValue": "200"
+            },
+            "withValue": {
+              "name": "With",
+              "type": "number",
+              "backingName": "",
+              "defaultValue": "5182"
+            }
+          }
+        }
+      },
       "artboards": {
-        "artboard": {
-          "name": "Artboard",
+        "button": {
+          "name": "Button",
+          "width": 861,
+          "height": 140,
+          "originX": 0,
+          "originY": 0,
+          "clip": false,
+          "defaultStateMachine": "State Machine 1",
+          "boundViewModel": "Rewards",
           "animations": {
-            "timeline1": "Timeline 1"
+            "buttonBase": {
+              "name": "Button_Base",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "hitboxcoins": {
+              "name": "HitboxCoins",
+              "fps": 60,
+              "durationSeconds": 2.41667,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "hitboxgems": {
+              "name": "HitboxGems",
+              "fps": 60,
+              "durationSeconds": 2.41667,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "idle": {
+              "name": "Idle",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "pressed": {
+              "name": "Pressed",
+              "fps": 60,
+              "durationSeconds": 0.166667,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "releasecoins": {
+              "name": "ReleaseCoins",
+              "fps": 60,
+              "durationSeconds": 2.41667,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "releasegems": {
+              "name": "ReleaseGems",
+              "fps": 60,
+              "durationSeconds": 2.41667,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "state1": {
+              "name": "State_1",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "state2": {
+              "name": "State_2",
+              "fps": 60,
+              "durationSeconds": 0.666667,
+              "loop": "loop",
+              "speed": 1
+            }
           },
           "textValueRuns": {
-            
+
           },
           "nestedTextValueRuns": [
-            
+
           ],
+          "events": {
+            "increaseGems": {
+              "name": "Increase_Gems",
+              "type": "general",
+
+
+              "properties": {
+
+              }
+            },
+            "increaseCoins": {
+              "name": "Increase_coins",
+              "type": "general",
+
+
+              "properties": {
+
+              }
+            }
+          },
           "stateMachines": {
             "stateMachine1": {
               "name": "State Machine 1",
               "inputs": {
-                
-              }
+
+              },
+              "states": [
+                {
+                  "name": "Button_Base",
+                  "type": "animation",
+                  "transitions": ["ReleaseCoins", "ReleaseGems"]
+                },
+                {
+                  "name": "HitboxCoins",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "HitboxGems",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "Idle",
+                  "type": "animation",
+                  "transitions": ["Pressed"]
+                },
+                {
+                  "name": "Pressed",
+                  "type": "animation",
+                  "transitions": ["Idle"]
+                },
+                {
+                  "name": "ReleaseCoins",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "ReleaseGems",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "State_1",
+                  "type": "animation",
+                  "transitions": ["State_2"]
+                },
+                {
+                  "name": "State_2",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": ["HitboxCoins", "HitboxGems"]
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": ["Button_Base"]
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": ["State_1"]
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": ["Idle"]
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                }
+              ]
+            }
+          }
+        },
+        "chest": {
+          "name": "Chest",
+          "width": 1078,
+          "height": 1642,
+          "originX": 0,
+          "originY": 0,
+          "clip": false,
+          "defaultStateMachine": "State Machine 1",
+          "boundViewModel": "Rewards",
+          "animations": {
+            "coin": {
+              "name": "Coin",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "gem": {
+              "name": "Gem",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "idle": {
+              "name": "Idle",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "loop",
+              "speed": 1
+            },
+            "itemsIdle": {
+              "name": "Items_Idle",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "itemsMove": {
+              "name": "Items_Move",
+              "fps": 60,
+              "durationSeconds": 2.41667,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "open": {
+              "name": "Open",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            }
+          },
+          "textValueRuns": {
+
+          },
+          "nestedTextValueRuns": [
+
+          ],
+          "events": {
+
+          },
+          "stateMachines": {
+            "stateMachine1": {
+              "name": "State Machine 1",
+              "inputs": {
+
+              },
+              "states": [
+                {
+                  "name": "Coin",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "Gem",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "Idle",
+                  "type": "animation",
+                  "transitions": ["Open"]
+                },
+                {
+                  "name": "Items_Idle",
+                  "type": "animation",
+                  "transitions": ["Items_Move"]
+                },
+                {
+                  "name": "Items_Move",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "Open",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": ["Coin", "Gem"]
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": ["Idle"]
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": ["Items_Idle"]
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": []
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                }
+              ]
+            }
+          }
+        },
+        "heart": {
+          "name": "Heart",
+          "width": 123,
+          "height": 123,
+          "originX": 0,
+          "originY": 0,
+          "clip": false,
+          "defaultStateMachine": "State Machine 1",
+          "boundViewModel": null,
+          "animations": {
+            "down": {
+              "name": "Down",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "horizontal": {
+              "name": "Horizontal",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "left": {
+              "name": "Left",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "top": {
+              "name": "Top",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "vertical": {
+              "name": "Vertical",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "right": {
+              "name": "right",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            }
+          },
+          "textValueRuns": {
+
+          },
+          "nestedTextValueRuns": [
+
+          ],
+          "events": {
+
+          },
+          "stateMachines": {
+            "stateMachine1": {
+              "name": "State Machine 1",
+              "inputs": {
+                "horizontal": {
+                  "name": "Horizontal",
+                  "type": "number",
+                  "defaultValue": "50.000000"
+                },
+                "vertical": {
+                  "name": "Vertical",
+                  "type": "number",
+                  "defaultValue": "50.000000"
+                }
+              },
+              "states": [
+                {
+                  "name": "",
+                  "type": "other",
+                  "transitions": []
+                },
+                {
+                  "name": "",
+                  "type": "other",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": []
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                }
+              ]
+            }
+          }
+        },
+        "item": {
+          "name": "Item",
+          "width": 123,
+          "height": 123,
+          "originX": 0,
+          "originY": 0,
+          "clip": false,
+          "defaultStateMachine": "State Machine 1",
+          "boundViewModel": "Item",
+          "animations": {
+            "coin": {
+              "name": "Coin",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "down": {
+              "name": "Down",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "gem": {
+              "name": "Gem",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "horizontal": {
+              "name": "Horizontal",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "left": {
+              "name": "Left",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "scale0": {
+              "name": "Scale 0",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "scale100": {
+              "name": "Scale 100",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "top": {
+              "name": "Top",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "vertical": {
+              "name": "Vertical",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "right": {
+              "name": "right",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            }
+          },
+          "textValueRuns": {
+
+          },
+          "nestedTextValueRuns": [
+
+          ],
+          "events": {
+
+          },
+          "stateMachines": {
+            "stateMachine1": {
+              "name": "State Machine 1",
+              "inputs": {
+                "horizontal": {
+                  "name": "Horizontal",
+                  "type": "number",
+                  "defaultValue": "50.000000"
+                },
+                "vertical": {
+                  "name": "Vertical",
+                  "type": "number",
+                  "defaultValue": "50.000000"
+                },
+                "numscale": {
+                  "name": "numScale",
+                  "type": "number",
+                  "defaultValue": "100.000000"
+                }
+              },
+              "states": [
+                {
+                  "name": "",
+                  "type": "other",
+                  "transitions": []
+                },
+                {
+                  "name": "",
+                  "type": "other",
+                  "transitions": []
+                },
+                {
+                  "name": "",
+                  "type": "other",
+                  "transitions": []
+                },
+                {
+                  "name": "Coin",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "Gem",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": ["Gem", "Coin"]
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": []
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                }
+              ]
+            }
+          }
+        },
+        "itemValue": {
+          "name": "Item Value",
+          "width": 227,
+          "height": 86,
+          "originX": 0,
+          "originY": 0,
+          "clip": false,
+          "defaultStateMachine": "State Machine 1",
+          "boundViewModel": "Item_Icon_Value",
+          "animations": {
+            "idle": {
+              "name": "Idle",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            },
+            "jump": {
+              "name": "jump",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            }
+          },
+          "textValueRuns": {
+
+          },
+          "nestedTextValueRuns": [
+
+          ],
+          "events": {
+
+          },
+          "stateMachines": {
+            "stateMachine1": {
+              "name": "State Machine 1",
+              "inputs": {
+
+              },
+              "states": [
+                {
+                  "name": "Idle",
+                  "type": "animation",
+                  "transitions": ["jump"]
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": ["Idle"]
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                },
+                {
+                  "name": "jump",
+                  "type": "animation",
+                  "transitions": ["Idle"]
+                }
+              ]
+            }
+          }
+        },
+        "lives2": {
+          "name": "Lives 2",
+          "width": 260,
+          "height": 86,
+          "originX": 0,
+          "originY": 0,
+          "clip": false,
+          "defaultStateMachine": "State Machine 1",
+          "boundViewModel": "Energy_Bar",
+          "animations": {
+            "timeline1": {
+              "name": "Timeline 1",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            }
+          },
+          "textValueRuns": {
+
+          },
+          "nestedTextValueRuns": [
+
+          ],
+          "events": {
+
+          },
+          "stateMachines": {
+            "stateMachine1": {
+              "name": "State Machine 1",
+              "inputs": {
+
+              },
+              "states": [
+                {
+                  "name": "Timeline 1",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": ["Timeline 1"]
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                }
+              ]
+            }
+          }
+        },
+        "main": {
+          "name": "Main",
+          "width": 1330,
+          "height": 2606,
+          "originX": 0,
+          "originY": 0,
+          "clip": true,
+          "defaultStateMachine": "State Machine 1",
+          "boundViewModel": "Rewards",
+          "animations": {
+            "timeline1": {
+              "name": "Timeline 1",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            }
+          },
+          "textValueRuns": {
+
+          },
+          "nestedTextValueRuns": [
+
+          ],
+          "events": {
+
+          },
+          "stateMachines": {
+            "stateMachine1": {
+              "name": "State Machine 1",
+              "inputs": {
+
+              },
+              "states": [
+                {
+                  "name": "Timeline 1",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": ["Timeline 1"]
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                }
+              ]
             }
           }
         }
       }
     },
-    "littleMachine": {
+    "textRuns": {
+      "textBindings": [
+        {"artboardIndex":0,"artboardName":"Artboard-Nr1","instancePath":[],"runId":6,"runName":"","text":"hello ","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Artboard-Nr1","instancePath":[],"runId":7,"runName":"name","text":"gordon","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Artboard-Nr1","instancePath":[],"runId":8,"runName":"","text":" ","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Artboard-Nr1","instancePath":[],"runId":9,"runName":"surname","text":"hayes","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Artboard-Nr1","instancePath":[],"runId":15,"runName":"","text":"Duplicated","styleId":11,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Artboard-Nr1","instancePath":[],"runId":21,"runName":"Run 1","text":"Text run 1","styleId":17,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Artboard-Nr1","instancePath":[],"runId":27,"runName":"Run 2","text":"Text run 2\u000a","styleId":23,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Artboard-Nr2","instancePath":[],"runId":6,"runName":"Arboard2-Unique","text":"Artboard 2 unique value","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Artboard-Nr2","instancePath":[],"runId":12,"runName":"","text":"hello ","styleId":8,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Artboard-Nr2","instancePath":[],"runId":13,"runName":"name","text":"gordon","styleId":8,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Artboard-Nr2","instancePath":[],"runId":14,"runName":"","text":" ","styleId":8,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Artboard-Nr2","instancePath":[],"runId":15,"runName":"surname","text":"hayes","styleId":8,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Artboard-Nr2","instancePath":[],"runId":21,"runName":"","text":"Duplicated","styleId":17,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Artboard-Nr2","instancePath":[],"runId":27,"runName":"Run 1","text":"Text run 1","styleId":23,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Artboard-Nr2","instancePath":[],"runId":33,"runName":"Run 2","text":"Text run 2\u000a","styleId":29,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]}
+      ],
+      "complete": true,
+      "diagnostics": [],
       "assets": {
-        
+        "inter": {
+          "index": 0,
+          "name": "Inter",
+          "type": "font",
+          "assetId": "594377",
+          "uniqueFilename": "Inter-594377.ttf",
+          "isEmbedded": true,
+          "storage": "embedded",
+          "size": 35388,
+          "format": "ttf",
+          "externalizable": true,
+          "width": 0,
+          "height": 0,
+          "cdnUuid": "",
+          "cdnBaseUrl": "https://public.rive.app/cdn/uuid"
+        }
+      },
+      "fontAssets": [
+        {
+          "index": 0,
+          "name": "Inter",
+          "type": "font",
+          "assetId": "594377",
+          "uniqueFilename": "Inter-594377.ttf",
+          "isEmbedded": true,
+          "storage": "embedded",
+          "size": 35388,
+          "format": "ttf",
+          "externalizable": true,
+          "width": 0,
+          "height": 0
+        }
+      ],
+      "imageAssets": [
+      ],
+      "externalFontAssets": [
+      ],
+      "externalImageAssets": [
+      ],
+      "enums": {
+
+      },
+      "viewModels": {
+
       },
       "artboards": {
-        "newArtboard": {
-          "name": "New Artboard",
+        "artboardNr1": {
+          "name": "Artboard-Nr1",
+          "width": 500,
+          "height": 500,
+          "originX": 0,
+          "originY": 0,
+          "clip": true,
+          "defaultStateMachine": "State Machine 1",
+          "boundViewModel": null,
           "animations": {
-            "idleLight": "Idle light",
-            "idle": "Idle",
-            "work": "Work",
-            "insertData": "Insert_data"
+            "timeline1": {
+              "name": "Timeline 1",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            }
           },
           "textValueRuns": {
-            
+            "run1": {
+              "name": "Run 1",
+              "text": "Text run 1",
+              "fontSize": 20,
+              "lineHeight": -1,
+              "letterSpacing": 0,
+              "fontAssetId": "0",
+              "align": "left",
+              "verticalAlign": "top",
+              "sizing": "autoWidth",
+              "overflow": "visible",
+              "wrap": "wrap"
+            },
+            "run2": {
+              "name": "Run 2",
+              "text": "Text run 2\n",
+              "fontSize": 20,
+              "lineHeight": -1,
+              "letterSpacing": 0,
+              "fontAssetId": "0",
+              "align": "left",
+              "verticalAlign": "top",
+              "sizing": "autoWidth",
+              "overflow": "visible",
+              "wrap": "wrap"
+            },
+            "name": {
+              "name": "name",
+              "text": "gordon",
+              "fontSize": 20,
+              "lineHeight": -1,
+              "letterSpacing": 0,
+              "fontAssetId": "0",
+              "align": "left",
+              "verticalAlign": "top",
+              "sizing": "autoWidth",
+              "overflow": "visible",
+              "wrap": "wrap"
+            },
+            "surname": {
+              "name": "surname",
+              "text": "hayes",
+              "fontSize": 20,
+              "lineHeight": -1,
+              "letterSpacing": 0,
+              "fontAssetId": "0",
+              "align": "left",
+              "verticalAlign": "top",
+              "sizing": "autoWidth",
+              "overflow": "visible",
+              "wrap": "wrap"
+            }
           },
           "nestedTextValueRuns": [
-            
+
           ],
+          "events": {
+
+          },
           "stateMachines": {
             "stateMachine1": {
               "name": "State Machine 1",
               "inputs": {
-                "trigger1": {
-                  "name": "Trigger 1",
-                  "type": "trigger",
-                  "defaultValue": "false"
+
+              },
+              "states": [
+                {
+                  "name": "Timeline 1",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": ["Timeline 1"]
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
                 }
-              }
+              ]
+            }
+          }
+        },
+        "artboardNr2": {
+          "name": "Artboard-Nr2",
+          "width": 500,
+          "height": 500,
+          "originX": 0,
+          "originY": 0,
+          "clip": true,
+          "defaultStateMachine": "State Machine 1",
+          "boundViewModel": null,
+          "animations": {
+            "timeline1": {
+              "name": "Timeline 1",
+              "fps": 60,
+              "durationSeconds": 1,
+              "loop": "oneShot",
+              "speed": 1
+            }
+          },
+          "textValueRuns": {
+            "arboard2Unique": {
+              "name": "Arboard2-Unique",
+              "text": "Artboard 2 unique value",
+              "fontSize": 20,
+              "lineHeight": -1,
+              "letterSpacing": 0,
+              "fontAssetId": "0",
+              "align": "left",
+              "verticalAlign": "top",
+              "sizing": "autoWidth",
+              "overflow": "visible",
+              "wrap": "wrap"
+            },
+            "run1": {
+              "name": "Run 1",
+              "text": "Text run 1",
+              "fontSize": 20,
+              "lineHeight": -1,
+              "letterSpacing": 0,
+              "fontAssetId": "0",
+              "align": "left",
+              "verticalAlign": "top",
+              "sizing": "autoWidth",
+              "overflow": "visible",
+              "wrap": "wrap"
+            },
+            "run2": {
+              "name": "Run 2",
+              "text": "Text run 2\n",
+              "fontSize": 20,
+              "lineHeight": -1,
+              "letterSpacing": 0,
+              "fontAssetId": "0",
+              "align": "left",
+              "verticalAlign": "top",
+              "sizing": "autoWidth",
+              "overflow": "visible",
+              "wrap": "wrap"
+            },
+            "name": {
+              "name": "name",
+              "text": "gordon",
+              "fontSize": 20,
+              "lineHeight": -1,
+              "letterSpacing": 0,
+              "fontAssetId": "0",
+              "align": "left",
+              "verticalAlign": "top",
+              "sizing": "autoWidth",
+              "overflow": "visible",
+              "wrap": "wrap"
+            },
+            "surname": {
+              "name": "surname",
+              "text": "hayes",
+              "fontSize": 20,
+              "lineHeight": -1,
+              "letterSpacing": 0,
+              "fontAssetId": "0",
+              "align": "left",
+              "verticalAlign": "top",
+              "sizing": "autoWidth",
+              "overflow": "visible",
+              "wrap": "wrap"
+            }
+          },
+          "nestedTextValueRuns": [
+
+          ],
+          "events": {
+
+          },
+          "stateMachines": {
+            "stateMachine1": {
+              "name": "State Machine 1",
+              "inputs": {
+
+              },
+              "states": [
+                {
+                  "name": "Timeline 1",
+                  "type": "animation",
+                  "transitions": []
+                },
+                {
+                  "name": "any",
+                  "type": "any",
+                  "transitions": []
+                },
+                {
+                  "name": "entry",
+                  "type": "entry",
+                  "transitions": ["Timeline 1"]
+                },
+                {
+                  "name": "exit",
+                  "type": "exit",
+                  "transitions": []
+                }
+              ]
             }
           }
         }

@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rive CLI JSON asset inventory",
+  "type": "object",
+  "required": ["riveMeta"],
+  "properties": {
+    "riveMeta": {"type": "object", "additionalProperties": {"$ref": "#/$defs/file"}}
+  },
+  "$defs": {
+    "file": {
+      "type": "object",
+      "required": ["assets", "fontAssets", "imageAssets", "externalFontAssets", "externalImageAssets"],
+      "properties": {
+        "assets": {"type": "object", "additionalProperties": {"$ref": "#/$defs/asset"}},
+        "fontAssets": {"$ref": "#/$defs/list"},
+        "imageAssets": {"$ref": "#/$defs/list"},
+        "externalFontAssets": {"$ref": "#/$defs/list"},
+        "externalImageAssets": {"$ref": "#/$defs/list"}
+      }
+    },
+    "list": {"type": "array", "items": {"$ref": "#/$defs/asset"}},
+    "asset": {
+      "type": "object",
+      "required": ["index", "name", "assetId", "uniqueFilename", "type", "isEmbedded",
+                   "storage", "size", "format", "externalizable"],
+      "properties": {
+        "index": {"type": "integer", "minimum": 0},
+        "name": {"type": "string"},
+        "assetId": {"type": "string"},
+        "uniqueFilename": {"type": "string"},
+        "type": {"enum": ["image", "font", "audio", "blob", "script", "shader", "manifest", "unknown"]},
+        "isEmbedded": {"type": "boolean"},
+        "storage": {"enum": ["embedded", "reference", "unknown"]},
+        "externalizable": {"type": "boolean"},
+        "exportedPath": {"type": "string", "pattern": "^[a-zA-Z0-9]+/[0-9]+-[a-zA-Z0-9_-]+\\.[a-z0-9]+$"}
+      },
+      "allOf": [{
+        "if": {"properties": {"type": {"enum": ["image", "font", "audio", "blob"]}}},
+        "then": {"properties": {"externalizable": {"const": true}}},
+        "else": {"properties": {"externalizable": {"const": false}}}
+      }],
+      "if": {"properties": {"storage": {"const": "embedded"}}},
+      "then": {
+        "properties": {
+          "isEmbedded": {"const": true},
+          "size": {"type": "integer", "minimum": 1},
+          "format": {"enum": ["png", "jpeg", "webp", "ttf", "otf", "wav", "mp3", "ogg", "flac",
+                              "lua-bytecode", "wasm", "rstb", "unknown"]}
+        }
+      },
+      "else": {
+        "properties": {
+          "isEmbedded": {"const": false},
+          "size": {"type": "null"},
+          "format": {"type": "null"},
+          "exportedPath": false
+        }
+      }
+    }
+  }
+}

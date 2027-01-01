@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rive.app/schemas/binding-baseline.schema.json",
+  "title": "Rive generator binding baseline",
+  "type": "object",
+  "required": ["schemaVersion", "bindings"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "bindings": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["file", "model", "field", "assetId"],
+        "additionalProperties": false,
+        "properties": {
+          "file": { "type": "string", "minLength": 1 },
+          "model": { "type": "string", "minLength": 1 },
+          "field": { "type": "string", "minLength": 1 },
+          "assetId": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

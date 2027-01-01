@@ -1,11 +1,14 @@
 Rive Code Generator
-Usage: ../build/out/lib/release/rive_code_generator [OPTIONS]
+Usage: ../build/out/release/rive_code_generator [OPTIONS]
 
 Options:
   -h,--help                   Print this help message and exit
-  -i,--input TEXT:(FILE) OR (DIR) REQUIRED
+  -i,--input TEXT:(FILE) OR (DIR) ... REQUIRED
                               Path to Rive file or directory containing Rive files
+  --input-root TEXT:DIR       Base for relative input paths (default: current directory)
   -o,--output TEXT REQUIRED   Output file path
+  --export-assets TEXT        Export embedded asset bytes into a directory (no overwrites)
+  --check                     Check that the output is up to date without writing files
   -t,--template TEXT          Custom template file path
   -l,--language ENUM:value in {dart->0,js->1} OR {0,1}
                               Programming language for code generation
