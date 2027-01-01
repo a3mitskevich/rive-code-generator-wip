@@ -194,6 +194,51 @@ tsc --strict --noEmit --target es2022 --module esnext --moduleResolution bundler
   examples/generated/rive-meta.d.ts test/typed_assets.ts
 ```
 
+### Text and font bindings in JSON
+
+The [JSON template](./templates/json_template.mustache) adds `textBindings`,
+`complete` and `diagnostics` to each `riveMeta` file entry. The
+[text binding schema](./templates/text_bindings.schema.json) describes these
+fields independently of the manifest's top-level `schemaVersion`. The
+manifest stays at version 1. `--check` compares the bindings and diagnostics
+along with all other rendered bytes. The existing named text lists and
+Dart and TypeScript templates retain their previous output.
+
+Each artboard is a root. A run appears once per occurrence, including unnamed
+runs and hosts. Identify it by the root `artboardIndex`, the sequence of
+`instancePath[].id` values and `runId`. Each host ID belongs to its parent,
+and its `artboardIndex` identifies the child definition. All indexes are
+zero-based and local to the original file revision. `text` retains whitespace
+and UTF-8 before VM updates and conversion.
+
+- `styleId` references the authored style. `fontAssetId` indexes the original
+  Rive asset table before sorting. `assetId` is the numeric FileAsset ID
+  (the legacy asset table stores this as a string). `fontName` preserves
+  the original asset name. Match `fontAssetId` to `fontAssets[].index` and
+  use that entry's `isEmbedded` flag. The array may be sorted.
+- `axes` holds authored coordinates such as `{"tag":"wght","value":600}`.
+  `weight` needs a decoded font. `textDirection` is null because direction
+  depends on shaping the actual text.
+- `sources` may contain multiple entries. `vm` records the absolute path IDs
+  and original names, flow and converter. A nested host's `vmPath` selects
+  its child VM context. A `toSource` bind only writes back to the VM.
+  `keyed` includes the animation index and authored string values.
+  `script` identifies a scripted converter on the binding. Uncertain
+  origins are `unknown`. `static` indicates an authored literal with no
+  incoming writer found in the analyzed graph.
+- `complete` describes the static analysis of links. Applications can
+  still supply new strings or fonts. Inspect each binding's `unresolved`
+  codes and the file's `diagnostics`. A diagnostic can refer to a zero-based
+  `bindingIndex` or to an artboard/object without a known run. Relative
+  and global VM paths, runtime lists, dynamic style changes, script effects,
+  import warnings, missing references, cycles and nesting beyond 64 hosts
+  can leave the graph incomplete. Retain external text declarations in
+  those cases.
+
+To run focused checks after building with scripting, use
+`python3 test/text_bindings.py`. The checks use the Python standard library
+and fixtures from the pinned runtime checkout.
+
 ### Template Syntax
 
 The tool uses [Mustache](https://mustache.github.io/) templating. Please refer to the [Mustache documentation](https://mustache.github.io/) for syntax details.
@@ -225,6 +270,9 @@ For each Rive file `{{#riv_files}}`, the following variables are available:
 - `{{riv_camel_case}}`: The Rive file name in camelCase
 - `{{riv_snake_case}}`: The Rive file name in snake_case
 - `{{riv_kebab_case}}`: The Rive file name in kebab-case
+- `{{{text_bindings_json}}}` inserts the JSON array of text bindings verbatim.
+- `{{{text_bindings_diagnostics_json}}}` inserts the JSON array of diagnostics.
+- `{{#text_bindings_complete}}…{{/text_bindings_complete}}` selects files with a complete text binding analysis.
 
 - `{{assets}}` lists all assets in the Rive file, including audio and other types.
 - `{{font_assets}}` and `{{image_assets}}` list all assets of each type.

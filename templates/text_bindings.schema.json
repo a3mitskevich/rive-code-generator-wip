@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rive CLI JSON text binding metadata",
+  "type": "object",
+  "required": ["riveMeta"],
+  "properties": {
+    "riveMeta": {"type": "object", "additionalProperties": {"$ref": "#/$defs/file"}}
+  },
+  "$defs": {
+    "file": {
+      "type": "object",
+      "required": ["textBindings", "complete", "diagnostics"],
+      "properties": {
+        "textBindings": {"type": "array", "items": {"$ref": "#/$defs/binding"}},
+        "complete": {"type": "boolean"},
+        "diagnostics": {"type": "array", "items": {
+          "type": "object", "required": ["severity", "code", "message"],
+          "properties": {
+            "severity": {"enum": ["info", "warning", "error"]},
+            "code": {"type": "string", "minLength": 1}, "message": {"type": "string"},
+            "bindingIndex": {"$ref": "#/$defs/id"},
+            "artboardIndex": {"$ref": "#/$defs/id"}, "objectId": {"$ref": "#/$defs/id"}
+          }
+        }}
+      }
+    },
+    "id": {"type": "integer", "minimum": 0, "maximum": 4294967294},
+    "nullableId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "path": {
+      "type": "object", "required": ["mode", "ids"],
+      "properties": {
+        "mode": {"enum": ["absolute", "relative"]},
+        "ids": {"type": "array", "items": {"type": "integer", "minimum": 0, "maximum": 4294967295}},
+        "names": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "host": {
+      "type": "object", "required": ["id", "name", "artboardIndex", "vmPath"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "name": {"type": "string"},
+        "artboardIndex": {"$ref": "#/$defs/nullableId"},
+        "vmPath": {"anyOf": [{"$ref": "#/$defs/path"}, {"type": "null"}]}
+      }
+    },
+    "source": {
+      "type": "object", "required": ["kind"],
+      "properties": {
+        "kind": {"enum": ["static", "vm", "keyed", "script", "unknown"]},
+        "path": {"$ref": "#/$defs/path"},
+        "flow": {"enum": ["toTarget", "toSource", "twoWay"]},
+        "converter": {"type": ["object", "null"], "required": ["id", "typeKey", "name"],
+          "properties": {
+            "id": {"$ref": "#/$defs/nullableId"}, "typeKey": {"$ref": "#/$defs/id"},
+            "name": {"type": "string"}, "trimType": {"enum": [0, 1, 2, 3]}
+          }},
+        "animationIndex": {"$ref": "#/$defs/id"},
+        "values": {"type": "array", "items": {"type": "string"}}
+      },
+      "if": {"properties": {"kind": {"const": "vm"}}},
+      "then": {"required": ["path", "flow", "converter"]}
+    },
+    "binding": {
+      "type": "object",
+      "required": ["artboardIndex", "artboardName", "instancePath", "runId", "runName",
+                   "text", "styleId", "fontAssetId", "assetId", "fontName", "axes", "weight",
+                   "textDirection", "sources", "complete", "unresolved"],
+      "properties": {
+        "artboardIndex": {"$ref": "#/$defs/id"}, "artboardName": {"type": "string"},
+        "instancePath": {"type": "array", "items": {"$ref": "#/$defs/host"}},
+        "runId": {"$ref": "#/$defs/id"}, "runName": {"type": "string"},
+        "text": {"type": "string"}, "styleId": {"$ref": "#/$defs/nullableId"},
+        "fontAssetId": {"$ref": "#/$defs/nullableId", "description": "Original file asset index"},
+        "assetId": {"type": ["integer", "null"], "minimum": 0, "maximum": 4294967295},
+        "fontName": {"type": ["string", "null"]},
+        "unresolved": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+        "axes": {"type": "array", "items": {
+          "type": "object", "required": ["tag", "value"],
+          "properties": {"tag": {"type": "string", "minLength": 4, "maxLength": 4}, "value": {"type": "number"}}
+        }},
+        "weight": {"type": ["integer", "null"]},
+        "textDirection": {"enum": [null, "ltr", "rtl"]},
+        "sources": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/source"}},
+        "complete": {"type": "boolean"}
+      }
+    }
+  }
+}

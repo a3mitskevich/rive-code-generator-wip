@@ -15,6 +15,9 @@
   "riveMeta": {
 {{#riv_files}}
     "{{riv_camel_case}}": {
+      "textBindings": {{{text_bindings_json}}},
+      "complete": {{#text_bindings_complete}}true{{/text_bindings_complete}}{{^text_bindings_complete}}false{{/text_bindings_complete}},
+      "diagnostics": {{{text_bindings_diagnostics_json}}},
       "assets": {
 {{#assets}}
         "{{asset_camel_case}}": {

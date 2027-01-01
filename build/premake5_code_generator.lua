@@ -42,6 +42,9 @@ do
     })
 
     links({ 'rive' })
+    filter 'system:linux'
+        links({ 'pthread' })
+    filter {}
     if scripting then
         links({ 'luau_vm', 'rive_decoders' })
         if not _OPTIONS['no_rive_png'] then

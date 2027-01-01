@@ -27,6 +27,8 @@
 #include "default_template.h"
 #include "generator_version.h"
 #include "sha256.h"
+#include "text_bindings.hpp"
+#include "text_import_warnings.hpp"
 #include "kainjow/mustache.hpp"
 #include "rive/animation/linear_animation_instance.hpp"
 #include "rive/animation/state_machine_input_instance.hpp"
@@ -234,6 +236,7 @@ struct RiveFileData
 {
     std::string rivPath;
     std::string rivSha256;
+    text_bindings::Result textBindings;
     std::string rivName;
     std::string rivPascalCase;
     std::string rivCameCase;
@@ -923,9 +926,18 @@ static std::vector<TextValueRunInfo> getTextValueRunsFromArtboard(
 static std::vector<NestedTextValueRunInfo>
 getNestedTextValueRunPathsFromArtboard(
     rive::ArtboardInstance* artboard,
-    const std::string& currentPath = "")
+    const std::string& currentPath = "",
+    std::vector<const rive::Artboard*> ancestors = {})
 {
     std::vector<NestedTextValueRunInfo> nestedTextValueRunsInfo;
+    // The legacy, named-only traversal must also tolerate unmounted hosts.
+    if (!artboard || ancestors.size() > text_bindings::maxDepth ||
+        std::find(ancestors.begin(), ancestors.end(),
+                  artboard->artboardSource()) != ancestors.end())
+    {
+        return nestedTextValueRunsInfo;
+    }
+    ancestors.push_back(artboard->artboardSource());
     auto count = artboard->nestedArtboards().size();
 
     if (!currentPath.empty())
@@ -952,7 +964,8 @@ getNestedTextValueRunPathsFromArtboard(
 
             auto nestedResults = getNestedTextValueRunPathsFromArtboard(
                 nested->artboardInstance(),
-                newPath);
+                newPath,
+                ancestors);
             nestedTextValueRunsInfo.insert(
                 nestedTextValueRunsInfo.end(),
                 nestedResults.begin(),
@@ -1047,7 +1060,8 @@ static std::string dataTypeToString(rive::DataType type)
     }
 }
 
-static std::optional<RiveFileData> processRiveFile(const RiveInput& input)
+static std::optional<RiveFileData> processRiveFile(const RiveInput& input,
+                                                  bool collectText)
 {
     const auto& riveFilePath = input.path;
     const auto bytes = readBinaryFile(riveFilePath);
@@ -1065,11 +1079,13 @@ static std::optional<RiveFileData> processRiveFile(const RiveInput& input)
     rive::ImportResult importResult = rive::ImportResult::malformed;
     auto tracker = rive::make_rcp<AssetContentTracker>();
     static rive::NoOpFactory gFactory;
+    text_bindings::ImportWarnings warnings(collectText);
     auto riveFile = rive::File::import(
         {reinterpret_cast<const uint8_t*>(bytes->data()), bytes->size()},
         &gFactory,
         &importResult,
         tracker.get());
+    const bool incomplete = warnings.finish();
     if (!riveFile)
     {
         switch (importResult)
@@ -1092,9 +1108,13 @@ static std::optional<RiveFileData> processRiveFile(const RiveInput& input)
         return std::nullopt;
     }
 
+    RiveFileData fileData;
+    if (collectText)
+    {
+        fileData.textBindings = text_bindings::extract(*riveFile, incomplete);
+    }
     std::filesystem::path path(riveFilePath);
     std::string fileNameWithoutExtension = path.stem().string();
-    RiveFileData fileData;
     fileData.rivPath = input.relativePath;
     fileData.rivSha256 = sha256(*bytes);
     fileData.rivName = fileNameWithoutExtension;
@@ -1653,6 +1673,8 @@ try
     std::cout << "  Processing files..." << std::endl;
 
     std::vector<RiveFileData> riveFileDataList;
+    const bool collectText =
+        templateStr.find("text_bindings_") != std::string::npos;
     for (const auto& input : riveFiles)
     {
         // Print the file name BEFORE parsing so any warnings emitted by the
@@ -1661,12 +1683,12 @@ try
         std::filesystem::path p(input.path);
         console::step(p.filename().string());
 
-        auto result = processRiveFile(input);
+        auto result = processRiveFile(input, collectText);
         if (result)
         {
-            riveFileDataList.push_back(*result);
+            riveFileDataList.push_back(std::move(*result));
 
-            const auto& fd = *result;
+            const auto& fd = riveFileDataList.back();
 
             int numArtboards = (int)fd.artboards.size();
             int numAnimations = 0;
@@ -1735,6 +1757,15 @@ try
         riveFileData["riv_camel_case"] = fileData.rivCameCase;
         riveFileData["riv_snake_case"] = fileData.riveSnakeCase;
         riveFileData["riv_kebab_case"] = fileData.rivKebabCase;
+        if (collectText)
+        {
+            const auto& text = fileData.textBindings;
+            riveFileData["text_bindings_json"] =
+                text_bindings::bindingsJson(text);
+            riveFileData["text_bindings_diagnostics_json"] =
+                text_bindings::diagnosticsJson(text);
+            riveFileData.set("text_bindings_complete", text.complete());
+        }
         riveFileData["last"] = (fileIndex == riveFileDataList.size() - 1);
 
         // TypeScript declares enums and view models in the same namespace.

@@ -5,7 +5,7 @@
   "runtimeCommit": "b54941983daf40b74ab4645605c107b55e20054d",
   "scripting": true,
   "language": "dart",
-  "templateSha256": "ffb9f3020e9cca98f4828ed437d75f28fd519b474b94c5ca4fdc9e99f98f76f4",
+  "templateSha256": "d06a1e399dd061a16e81a39070cf6e09acecdd3eeaf80fcc5c473f4f9b839d4f",
   "inputs": [
     { "path": "samples/db_generator.riv", "sha256": "a967333bb75ffce8ed1c9a13a90c9bcb61af69a5613786ddc1d5c40bfe61cbfb" },
     { "path": "samples/file_assets.riv", "sha256": "87aa9aab4fbc6036747c9cee0bbbac5a112a71b31ffa2566157489722d0cea0c" },
@@ -17,6 +17,9 @@
   ],
   "riveMeta": {
     "dbGenerator": {
+      "textBindings": [],
+      "complete": true,
+      "diagnostics": [],
       "assets": {
 
       },
@@ -172,6 +175,11 @@
       }
     },
     "fileAssets": {
+      "textBindings": [
+        {"artboardIndex":0,"artboardName":"Artboard","instancePath":[],"runId":8,"runName":"","text":"text","styleId":4,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]}
+      ],
+      "complete": true,
+      "diagnostics": [],
       "assets": {
         "inter": {
           "name": "Inter",
@@ -320,6 +328,9 @@
       }
     },
     "littleMachine": {
+      "textBindings": [],
+      "complete": true,
+      "diagnostics": [],
       "assets": {
 
       },
@@ -454,6 +465,18 @@
       }
     },
     "nestedText": {
+      "textBindings": [
+        {"artboardIndex":0,"artboardName":"Artboard1","instancePath":[],"runId":10,"runName":"Artboard1-TextRun","text":"Text on artboard 1","styleId":6,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Artboard1","instancePath":[{"id":1,"name":"","artboardIndex":1,"vmPath":null}],"runId":6,"runName":"","text":"text","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Artboard1","instancePath":[{"id":3,"name":"NestedArtboard2","artboardIndex":3,"vmPath":null}],"runId":8,"runName":"Artboard2-TextRun","text":"Text on artboard 2","styleId":4,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Artboard1","instancePath":[{"id":3,"name":"NestedArtboard2","artboardIndex":3,"vmPath":null},{"id":1,"name":"NestedArtboard3","artboardIndex":2,"vmPath":null}],"runId":6,"runName":"Artboard3-TextRun","text":"Text on artboard 3","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"ArtboardDoNotFind","instancePath":[],"runId":6,"runName":"","text":"text","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":2,"artboardName":"Artboard3","instancePath":[],"runId":6,"runName":"Artboard3-TextRun","text":"Text on artboard 3","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":3,"artboardName":"Artboard2","instancePath":[],"runId":8,"runName":"Artboard2-TextRun","text":"Text on artboard 2","styleId":4,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":3,"artboardName":"Artboard2","instancePath":[{"id":1,"name":"NestedArtboard3","artboardIndex":2,"vmPath":null}],"runId":6,"runName":"Artboard3-TextRun","text":"Text on artboard 3","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]}
+      ],
+      "complete": true,
+      "diagnostics": [],
       "assets": {
         "inter": {
           "name": "Inter",
@@ -783,6 +806,9 @@
       }
     },
     "rating": {
+      "textBindings": [],
+      "complete": true,
+      "diagnostics": [],
       "assets": {
 
       },
@@ -1009,6 +1035,35 @@
       }
     },
     "rewards": {
+      "textBindings": [
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":9,"name":"","artboardIndex":1,"vmPath":{"mode":"absolute","ids":[2,9],"names":["Rewards","Energy_Bar"]}}],"runId":12,"runName":"","text":"5","styleId":9,"fontAssetId":2,"assetId":38140,"fontName":"Oxanium","axes":[{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":9,"name":"","artboardIndex":1,"vmPath":{"mode":"absolute","ids":[2,9],"names":["Rewards","Energy_Bar"]}},{"id":4,"name":"","artboardIndex":5,"vmPath":null}],"runId":4,"runName":"","text":"5","styleId":2,"fontAssetId":1,"assetId":36489,"fontName":"Do Hyeon","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[1,1],"names":["Energy_Bar","Lives"]},"flow":"toTarget","converter":{"id":1,"typeKey":490,"name":"Convert to String 1"}}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":9,"name":"","artboardIndex":1,"vmPath":{"mode":"absolute","ids":[2,9],"names":["Rewards","Energy_Bar"]}},{"id":29,"name":"","artboardIndex":5,"vmPath":null}],"runId":4,"runName":"","text":"5","styleId":2,"fontAssetId":1,"assetId":36489,"fontName":"Do Hyeon","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[1,1],"names":["Energy_Bar","Lives"]},"flow":"toTarget","converter":{"id":1,"typeKey":490,"name":"Convert to String 1"}}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":15,"name":"","artboardIndex":2,"vmPath":{"mode":"absolute","ids":[2,7],"names":["Rewards","Coin"]}}],"runId":13,"runName":"","text":"1500","styleId":11,"fontAssetId":1,"assetId":36489,"fontName":"Do Hyeon","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[0,2],"names":["Item_Icon_Value","Item_Value"]},"flow":"toTarget","converter":{"id":4,"typeKey":499,"name":"Increase_value_group"}}],"complete":false,"unresolved":["DYNAMIC_CONVERTER"]},
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":21,"name":"","artboardIndex":2,"vmPath":{"mode":"absolute","ids":[2,8],"names":["Rewards","Gem"]}}],"runId":13,"runName":"","text":"1500","styleId":11,"fontAssetId":1,"assetId":36489,"fontName":"Do Hyeon","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[0,2],"names":["Item_Icon_Value","Item_Value"]},"flow":"toTarget","converter":{"id":4,"typeKey":499,"name":"Increase_value_group"}}],"complete":false,"unresolved":["DYNAMIC_CONVERTER"]},
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":29,"name":"","artboardIndex":4,"vmPath":{"mode":"absolute","ids":[2,6],"names":["Rewards","Button"]}}],"runId":21,"runName":"","text":"Continue","styleId":19,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[2,6,0],"names":["Rewards","Button","State_1"]},"flow":"toTarget","converter":null}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":29,"name":"","artboardIndex":4,"vmPath":{"mode":"absolute","ids":[2,6],"names":["Rewards","Button"]}}],"runId":28,"runName":"","text":"You win ","styleId":26,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":29,"name":"","artboardIndex":4,"vmPath":{"mode":"absolute","ids":[2,6],"names":["Rewards","Button"]}}],"runId":29,"runName":"","text":"00","styleId":34,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[2,0],"names":["Rewards","Price_Value"]},"flow":"toTarget","converter":{"id":1,"typeKey":490,"name":"Convert to String 1"}}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":29,"name":"","artboardIndex":4,"vmPath":{"mode":"absolute","ids":[2,6],"names":["Rewards","Button"]}}],"runId":30,"runName":"","text":" ","styleId":26,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Main","instancePath":[{"id":29,"name":"","artboardIndex":4,"vmPath":{"mode":"absolute","ids":[2,6],"names":["Rewards","Button"]}}],"runId":31,"runName":"","text":"items","styleId":26,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[2,6,1],"names":["Rewards","Button","Item_Text"]},"flow":"toTarget","converter":null}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Lives 2","instancePath":[],"runId":12,"runName":"","text":"5","styleId":9,"fontAssetId":2,"assetId":38140,"fontName":"Oxanium","axes":[{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Lives 2","instancePath":[{"id":4,"name":"","artboardIndex":5,"vmPath":null}],"runId":4,"runName":"","text":"5","styleId":2,"fontAssetId":1,"assetId":36489,"fontName":"Do Hyeon","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[1,1],"names":["Energy_Bar","Lives"]},"flow":"toTarget","converter":{"id":1,"typeKey":490,"name":"Convert to String 1"}}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Lives 2","instancePath":[{"id":29,"name":"","artboardIndex":5,"vmPath":null}],"runId":4,"runName":"","text":"5","styleId":2,"fontAssetId":1,"assetId":36489,"fontName":"Do Hyeon","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[1,1],"names":["Energy_Bar","Lives"]},"flow":"toTarget","converter":{"id":1,"typeKey":490,"name":"Convert to String 1"}}],"complete":true,"unresolved":[]},
+        {"artboardIndex":2,"artboardName":"Item Value","instancePath":[],"runId":13,"runName":"","text":"1500","styleId":11,"fontAssetId":1,"assetId":36489,"fontName":"Do Hyeon","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[0,2],"names":["Item_Icon_Value","Item_Value"]},"flow":"toTarget","converter":{"id":4,"typeKey":499,"name":"Increase_value_group"}}],"complete":false,"unresolved":["DYNAMIC_CONVERTER"]},
+        {"artboardIndex":4,"artboardName":"Button","instancePath":[],"runId":21,"runName":"","text":"Continue","styleId":19,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[2,6,0],"names":["Rewards","Button","State_1"]},"flow":"toTarget","converter":null}],"complete":true,"unresolved":[]},
+        {"artboardIndex":4,"artboardName":"Button","instancePath":[],"runId":28,"runName":"","text":"You win ","styleId":26,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":4,"artboardName":"Button","instancePath":[],"runId":29,"runName":"","text":"00","styleId":34,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[2,0],"names":["Rewards","Price_Value"]},"flow":"toTarget","converter":{"id":1,"typeKey":490,"name":"Convert to String 1"}}],"complete":true,"unresolved":[]},
+        {"artboardIndex":4,"artboardName":"Button","instancePath":[],"runId":30,"runName":"","text":" ","styleId":26,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":4,"artboardName":"Button","instancePath":[],"runId":31,"runName":"","text":"items","styleId":26,"fontAssetId":0,"assetId":37631,"fontName":"Mochiy Pop One","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"vm","path":{"mode":"absolute","ids":[2,6,1],"names":["Rewards","Button","Item_Text"]},"flow":"toTarget","converter":null}],"complete":true,"unresolved":[]},
+        {"artboardIndex":5,"artboardName":"Heart","instancePath":[],"runId":4,"runName":"","text":"5","styleId":2,"fontAssetId":1,"assetId":36489,"fontName":"Do Hyeon","axes":[],"weight":null,"textDirection":null,"sources":[{"kind":"unknown","path":{"mode":"absolute","ids":[1,1],"names":["Energy_Bar","Lives"]},"flow":"toTarget","converter":{"id":1,"typeKey":490,"name":"Convert to String 1"}}],"complete":false,"unresolved":["UNRESOLVED_VM_PATH"]}
+      ],
+      "complete": false,
+      "diagnostics": [
+        {"severity":"warning","code":"DYNAMIC_CONVERTER","message":"Additional converter inputs are not resolved.","artboardIndex":2,"objectId":13,"bindingIndex":3},
+        {"severity":"warning","code":"DYNAMIC_CONVERTER","message":"Additional converter inputs are not resolved.","artboardIndex":2,"objectId":13,"bindingIndex":4},
+        {"severity":"warning","code":"DYNAMIC_CONVERTER","message":"Additional converter inputs are not resolved.","artboardIndex":2,"objectId":13,"bindingIndex":13},
+        {"severity":"warning","code":"UNRESOLVED_VM_PATH","message":"The numeric path does not resolve in this VM context.","artboardIndex":5,"objectId":4,"bindingIndex":19}
+      ],
       "assets": {
         "doHyeon": {
           "name": "Do Hyeon",
@@ -2138,6 +2193,25 @@
       }
     },
     "textRuns": {
+      "textBindings": [
+        {"artboardIndex":0,"artboardName":"Artboard-Nr1","instancePath":[],"runId":6,"runName":"","text":"hello ","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Artboard-Nr1","instancePath":[],"runId":7,"runName":"name","text":"gordon","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Artboard-Nr1","instancePath":[],"runId":8,"runName":"","text":" ","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Artboard-Nr1","instancePath":[],"runId":9,"runName":"surname","text":"hayes","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Artboard-Nr1","instancePath":[],"runId":15,"runName":"","text":"Duplicated","styleId":11,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Artboard-Nr1","instancePath":[],"runId":21,"runName":"Run 1","text":"Text run 1","styleId":17,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":0,"artboardName":"Artboard-Nr1","instancePath":[],"runId":27,"runName":"Run 2","text":"Text run 2\u000a","styleId":23,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Artboard-Nr2","instancePath":[],"runId":6,"runName":"Arboard2-Unique","text":"Artboard 2 unique value","styleId":2,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Artboard-Nr2","instancePath":[],"runId":12,"runName":"","text":"hello ","styleId":8,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Artboard-Nr2","instancePath":[],"runId":13,"runName":"name","text":"gordon","styleId":8,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Artboard-Nr2","instancePath":[],"runId":14,"runName":"","text":" ","styleId":8,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Artboard-Nr2","instancePath":[],"runId":15,"runName":"surname","text":"hayes","styleId":8,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Artboard-Nr2","instancePath":[],"runId":21,"runName":"","text":"Duplicated","styleId":17,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Artboard-Nr2","instancePath":[],"runId":27,"runName":"Run 1","text":"Text run 1","styleId":23,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]},
+        {"artboardIndex":1,"artboardName":"Artboard-Nr2","instancePath":[],"runId":33,"runName":"Run 2","text":"Text run 2\u000a","styleId":29,"fontAssetId":0,"assetId":594377,"fontName":"Inter","axes":[{"tag":"slnt","value":0},{"tag":"wght","value":400}],"weight":null,"textDirection":null,"sources":[{"kind":"static"}],"complete":true,"unresolved":[]}
+      ],
+      "complete": true,
+      "diagnostics": [],
       "assets": {
         "inter": {
           "name": "Inter",
