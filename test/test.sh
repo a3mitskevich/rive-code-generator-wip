@@ -90,6 +90,94 @@ run_test() {
 
     return $test_result
 }
+
+run_check() {
+    local name="$1"
+    shift
+    if "$@" 2>"$output_dir/check.log"; then
+        echo "${GREEN}\"${name}\" test passed${RESET}"
+    else
+        cat "$output_dir/check.log" >&2
+        echo "${RED}\"${name}\" test failed${RESET}" >&2
+        status=1
+    fi
+}
+
+check_input_order() {
+    local file
+    local -a forward=() reverse=()
+    for file in ../samples/*.riv; do
+        # Mix absolute and relative paths so sorting the raw arguments fails.
+        if [[ "$file" == ../samples/db_generator.riv ]]; then
+            file="$PWD/../samples/./db_generator.riv"
+        fi
+        forward+=(-i "$file")
+        reverse=(-i "$file" "${reverse[@]}")
+    done
+    local -a generate=("$RIVE_GENERATOR" -t ../templates/json_template.mustache)
+    "${generate[@]}" -i ../samples/ -o "$output_dir/repeat" >/dev/null &&
+        "${generate[@]}" "${forward[@]}" -o "$output_dir/forward" >/dev/null &&
+        "${generate[@]}" "${reverse[@]}" -o "$output_dir/reverse" >/dev/null &&
+        cmp "$output_dir/all.json" "$output_dir/repeat" &&
+        cmp "$output_dir/all.json" "$output_dir/forward" &&
+        cmp "$output_dir/all.json" "$output_dir/reverse"
+}
+
+check_failure() (
+    local directory="$output_dir/target"
+    local diagnostic="$1" result=0
+    shift
+    "$RIVE_GENERATOR" "$@" -o "$directory/result" >/dev/null 2>"$output_dir/error" || result=$?
+    shopt -s dotglob nullglob
+    local -a files=("$directory"/*)
+    if [[ $result != 1 || ${#files[@]} != 1 ]] ||
+        ! grep -Fq "$diagnostic" "$output_dir/error" ||
+        ! cmp "$output_dir/original" "$directory/result"; then
+        cat "$output_dir/error" >&2
+        printf 'Exit status %s. Output directory contains %s\n' "$result" "${files[*]}" >&2
+        return 1
+    fi
+)
+
+check_write_failure() (
+    # Force a short write to the temporary file, even when running as root.
+    ulimit -f 1 && check_failure "$output_dir/target/result" -i ../samples/rating.riv
+)
+
+check_replacement() {
+    # A second link would change too if the CLI truncated its output in place.
+    ln "$output_dir/target/result" "$output_dir/previous" &&
+        "$RIVE_GENERATOR" -i ../samples/rating.riv -t ../templates/dart_template.mustache \
+            -o "$output_dir/target/result" >/dev/null &&
+        cmp "$output_dir/original" "$output_dir/previous" &&
+        cmp "$output_dir/rating.dart" "$output_dir/target/result"
+}
+
+check_escaping() {
+    local input="$output_dir/"$'Тест&"\\\t.riv'
+    cp ../samples/rating.riv "$input" &&
+        "$RIVE_GENERATOR" -i "$input" -t ../templates/ts_template.mustache \
+            -o "$output_dir/escaped.d.ts" >/dev/null &&
+        grep -Fq '"Тест&\"\\\t.riv": {' "$output_dir/escaped.d.ts"
+}
+
+check_typescript() {
+    local out="$output_dir/metadata.d.ts"
+    # rewards has unnamed states and db_generator names both an enum and a
+    # model Pet. The pinned runtime fixture adds populated and empty lists.
+    "$RIVE_GENERATOR" -i ../samples/ \
+        -i ../rive-runtime/tests/unit_tests/assets/recursive_lists.riv \
+        -t ../templates/ts_template.mustache -o "$out" >/dev/null &&
+        grep -Fq '"X": { name: ""; type: "other";' "$out" &&
+        grep -Fq '"XU1": { name: ""; type: "other";' "$out" &&
+        grep -Fq 'export type PetU1 = "Cat" | "Dog" | "Snake";' "$out" &&
+        grep -Fq '"pet_type": DbGeneratorRiveFile.PetU1;' "$out" &&
+        grep -Fq '"Pet": DbGeneratorRiveFile.PetU1;' "$out" &&
+        grep -Fq '"my_pet": VueRive.ViewModel<DbGeneratorRiveFile.Pet>;' "$out" &&
+        grep -Fq '"children": VueRive.List;' "$out" &&
+        grep -Fq '"roots": VueRive.List<RecursiveListsRiveFile.Node>;' "$out" &&
+        ! grep -Fq 'RecursiveListsRiveFile.X' "$out"
+}
 #endregion
 
 parse_args "$@"
@@ -107,6 +195,30 @@ run_test "All JSON" all.json -i ../samples/ -t ../templates/json_template.mustac
 
 # Generate correct Dart output for a single .riv file
 run_test "Rating Dart" rating.dart -i ../samples/rating.riv -t ../templates/dart_template.mustache || status=1
+
+run_check "Deterministic inputs" check_input_order
+run_check "TypeScript names and lists" check_typescript
+run_check "TypeScript string escaping" check_escaping
+
+mkdir "$output_dir/target" || exit 1
+printf 'Keep this file intact.\n' > "$output_dir/original" || exit 1
+cp "$output_dir/original" "$output_dir/target/result" || exit 1
+printf 'broken' > "$output_dir/broken.riv" || exit 1
+printf '{{#riv_files}}' > "$output_dir/invalid.mustache" || exit 1
+# A valid template that fails during rendering when Mustache parses a partial.
+cp ../samples/rating.riv "$output_dir/{{unclosed.riv" || exit 1
+printf 'prefix{{#riv_files}}{{>riv_name}}{{/riv_files}}' > "$output_dir/partial.mustache" || exit 1
+
+run_check "Failed import" check_failure "failed to process" \
+    -i ../samples/rating.riv -i "$output_dir/broken.riv"
+run_check "Missing template" check_failure "Unable to open template" \
+    -i ../samples/rating.riv -t "$output_dir/missing"
+run_check "Invalid template" check_failure "Invalid template" \
+    -i ../samples/rating.riv -t "$output_dir/invalid.mustache"
+run_check "Failed render" check_failure "Template rendering failed" \
+    -i "$output_dir/{{unclosed.riv" -t "$output_dir/partial.mustache"
+run_check "Failed write" check_write_failure
+run_check "Atomic replacement" check_replacement
 #endregion
 
 # Exit with an error if any test failed

@@ -1,14 +1,24 @@
 #include <algorithm>
+#include <cerrno>
 #include <cctype>
+#include <csignal>
+#include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <optional>
 #include <sstream>
+#include <stdexcept>
 #include <string>
+#include <system_error>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
+
+#include <sys/stat.h>
+#include <unistd.h>
 
 #include "CLIUTILS/CLI11.hpp"
 #include "console_output.h"
@@ -232,12 +242,17 @@ struct RiveFileData
 // Helper function to convert a string to the specified case style
 static std::string toCaseHelper(const std::string& str, CaseStyle style)
 {
+    if (str.empty())
+    {
+        return "X"; // Same identifier fallback as for punctuation-only names.
+    }
+
     std::stringstream result;
     bool capitalizeNext = (style == CaseStyle::Pascal);
     bool firstChar = true;
 
     // Check if the first character is a digit
-    if (std::isdigit(str[0]))
+    if (std::isdigit(static_cast<unsigned char>(str.front())))
     {
         result << 'n';         // Prepend 'n' for number
         capitalizeNext = true; // Capitalize the first digit
@@ -245,21 +260,19 @@ static std::string toCaseHelper(const std::string& str, CaseStyle style)
     }
 
     // Process the string
-    for (size_t i = 0; i < str.length(); i++)
+    for (unsigned char c : str)
     {
-        char c = str[i];
-
         if (std::isalnum(c))
         {
             if (capitalizeNext)
             {
-                result << (char)std::toupper(c);
+                result << static_cast<char>(std::toupper(c));
                 capitalizeNext = false;
             }
             else
             {
-                result << (style == CaseStyle::Pascal ? c
-                                                      : (char)std::tolower(c));
+                result << static_cast<char>(
+                    style == CaseStyle::Pascal ? c : std::tolower(c));
             }
             firstChar = false;
         }
@@ -287,7 +300,8 @@ static std::string toCaseHelper(const std::string& str, CaseStyle style)
 
     // Ensure the result is not empty and starts with a letter
     std::string finalResult = result.str();
-    if (finalResult.empty() || !std::isalpha(finalResult[0]))
+    if (finalResult.empty() ||
+        !std::isalpha(static_cast<unsigned char>(finalResult.front())))
     {
         finalResult = "X" + finalResult;
     }
@@ -331,7 +345,7 @@ static std::string toKebabCase(const std::string& str)
 static std::string sanitizeString(const std::string& input)
 {
     std::string output;
-    for (char c : input)
+    for (unsigned char c : input)
     {
         switch (c)
         {
@@ -351,10 +365,10 @@ static std::string sanitizeString(const std::string& input)
                 output += "\\\\";
                 break;
             default:
-                // Preserve UTF-8 bytes and escape JSON control characters.
-                if (static_cast<unsigned char>(c) >= 0x20)
+                // Preserve UTF-8 bytes and escape ASCII control characters.
+                if (c >= 0x20 && c != 0x7f)
                 {
-                    output += c;
+                    output += static_cast<char>(c);
                 }
                 else
                 {
@@ -362,7 +376,7 @@ static std::string sanitizeString(const std::string& input)
                     std::snprintf(hex,
                                   sizeof(hex),
                                   "\\u%04x",
-                                  static_cast<unsigned char>(c));
+                                  static_cast<unsigned int>(c));
                     output += hex;
                 }
         }
@@ -534,25 +548,18 @@ static rive::rcp<rive::File> openFile(const char name[],
                                      rive::ImportResult* importResult,
                                      rive::FileAssetLoader* loader)
 {
-    FILE* f = fopen(name, "rb");
-    if (!f)
+    std::ifstream file(name, std::ios::binary | std::ios::ate);
+    const auto length = file.tellg();
+    if (length <= 0 || !file.seekg(0))
     {
         return nullptr;
     }
-
-    fseek(f, 0, SEEK_END);
-    auto length = ftell(f);
-    fseek(f, 0, SEEK_SET);
 
     std::vector<uint8_t> bytes(length);
-
-    if (fread(bytes.data(), 1, length, f) != length)
+    if (!file.read(reinterpret_cast<char*>(bytes.data()), length))
     {
-        fclose(f);
-        printf("Failed to read file into bytes array\n");
         return nullptr;
     }
-    fclose(f);
 
     static rive::NoOpFactory gFactory;
     return rive::File::import(bytes, &gFactory, importResult, loader);
@@ -778,9 +785,19 @@ getStateMachinesFromArtboard(rive::ArtboardInstance* artboard)
     return stateMachines;
 }
 
-static std::vector<std::string> findRiveFiles(const std::vector<std::string>& paths)
+static std::vector<std::string> findRiveFiles(
+    const std::vector<std::string>& paths)
 {
-    std::vector<std::string> riveFile;
+    // Keep the original path for opening the file and deriving its name.
+    // It also breaks ties between lexically equivalent sort keys.
+    std::vector<std::pair<std::string, std::string>> inputs;
+    auto addFile = [&](const std::filesystem::path& path) {
+        if (path.extension() == ".riv")
+        {
+            auto key = std::filesystem::absolute(path).lexically_normal();
+            inputs.emplace_back(key.generic_string(), path.string());
+        }
+    };
 
     for (const auto& path : paths)
     {
@@ -788,19 +805,23 @@ static std::vector<std::string> findRiveFiles(const std::vector<std::string>& pa
         {
             for (const auto& entry : std::filesystem::directory_iterator(path))
             {
-                if (entry.path().extension() == ".riv")
-                {
-                    riveFile.push_back(entry.path().string());
-                }
+                addFile(entry.path());
             }
         }
-        else if (std::filesystem::path(path).extension() == ".riv")
+        else
         {
-            riveFile.push_back(path);
+            addFile(path);
         }
     }
 
-    return riveFile;
+    std::sort(inputs.begin(), inputs.end());
+    std::vector<std::string> files;
+    files.reserve(inputs.size());
+    for (auto& input : inputs)
+    {
+        files.push_back(std::move(input.second));
+    }
+    return files;
 }
 
 static std::string makeUnique(const std::string& base,
@@ -1005,6 +1026,12 @@ static std::string dataTypeToString(rive::DataType type)
 
 static std::optional<RiveFileData> processRiveFile(const std::string& riveFilePath)
 {
+    if (!std::filesystem::is_regular_file(riveFilePath))
+    {
+        console::error("Expected a regular Rive file: " + riveFilePath);
+        return std::nullopt;
+    }
+
     // Check if the file is empty
     if (std::filesystem::is_empty(riveFilePath))
     {
@@ -1415,19 +1442,89 @@ static void addAssetData(kainjow::mustache::data& riveFileData,
     riveFileData["assets"] = all;
 }
 
-static std::optional<std::string> readTemplateFile(const std::string& path)
+static std::string readTemplateFile(const std::string& path)
 {
     std::ifstream file(path);
-    if (!file.is_open())
+    if (!file || std::filesystem::is_directory(path))
     {
-        console::warning("Unable to open template file: " + path);
-        return std::nullopt;
+        throw std::runtime_error("Unable to open template file: " + path);
     }
     return std::string(std::istreambuf_iterator<char>(file),
                        std::istreambuf_iterator<char>());
 }
 
+static void writeOutputAtomically(const std::filesystem::path& path,
+                                  const std::string& result)
+{
+    const auto directory = path.parent_path();
+    std::filesystem::create_directories(directory);
+
+    // Keep existing access bits, or use the normal creation mode for new files.
+    const auto status = std::filesystem::symlink_status(path);
+    mode_t mode;
+    if (std::filesystem::exists(status))
+    {
+        if (!std::filesystem::is_regular_file(status))
+        {
+            throw std::runtime_error("Expected a regular output file: " +
+                                     path.string());
+        }
+        mode = static_cast<mode_t>(status.permissions()) & 0777;
+    }
+    else
+    {
+        const mode_t mask = umask(0777);
+        umask(mask);
+        mode = 0666 & ~mask;
+    }
+
+    // Turn the file size limit into a write error so we can remove the temp.
+    std::signal(SIGXFSZ, SIG_IGN);
+    auto temp = (directory / ".rive-code-generator.XXXXXX").string();
+    const int fd = mkstemp(temp.data());
+    if (fd < 0)
+    {
+        throw std::system_error(errno, std::generic_category(), temp);
+    }
+
+    int error = 0;
+    size_t offset = 0;
+    while (offset < result.size())
+    {
+        const auto count =
+            write(fd, result.data() + offset, result.size() - offset);
+        if (count < 0 && errno == EINTR)
+        {
+            continue;
+        }
+        if (count <= 0)
+        {
+            error = count < 0 ? errno : EIO;
+            break;
+        }
+        offset += count;
+    }
+    if (!error && (fchmod(fd, mode) != 0 || fsync(fd) != 0))
+    {
+        error = errno;
+    }
+    if (close(fd) != 0 && !error)
+    {
+        error = errno;
+    }
+    if (!error && std::rename(temp.c_str(), path.c_str()) != 0)
+    {
+        error = errno;
+    }
+    if (error)
+    {
+        std::remove(temp.c_str());
+        throw std::system_error(error, std::generic_category(), path.string());
+    }
+}
+
 int main(int argc, char* argv[])
+try
 {
     CLI::App app{"Rive Code Generator"};
 
@@ -1464,17 +1561,8 @@ int main(int argc, char* argv[])
     std::string templateStr;
     if (!templatePath.empty())
     {
-        auto customTemplate = readTemplateFile(templatePath);
-        if (customTemplate)
-        {
-            templateStr = *customTemplate;
-            console::success("Template loaded (custom: " + templatePath + ")");
-        }
-        else
-        {
-            console::warning("Custom template failed, using default dart");
-            templateStr = default_templates::DEFAULT_DART_TEMPLATE;
-        }
+        templateStr = readTemplateFile(templatePath);
+        console::success("Template loaded (custom: " + templatePath + ")");
     }
     else
     {
@@ -1561,6 +1649,13 @@ int main(int argc, char* argv[])
         }
     }
 
+    if (stats.errors > 0)
+    {
+        console::error(console::pluralize(stats.errors, "file") +
+                       " failed to process");
+        return 1;
+    }
+
     // Mustache template rendering
     kainjow::mustache::data templateData;
     std::vector<kainjow::mustache::data> riveFileList;
@@ -1577,6 +1672,15 @@ int main(int argc, char* argv[])
         riveFileData["riv_kebab_case"] = fileData.rivKebabCase;
         riveFileData["last"] = (fileIndex == riveFileDataList.size() - 1);
 
+        // TypeScript declares enums and view models in the same namespace.
+        // Reserve the model names before assigning enum type identifiers.
+        std::unordered_set<std::string> usedTypeNames;
+        std::unordered_map<std::string, std::string> enumTypeNames;
+        for (const auto& model : fileData.viewmodels)
+        {
+            usedTypeNames.insert(toPascalCase(model.name));
+        }
+
         // Add enums to template data
         std::vector<kainjow::mustache::data> enums;
         for (size_t enumIndex = 0; enumIndex < fileData.enums.size();
@@ -1584,9 +1688,13 @@ int main(int argc, char* argv[])
         {
             const auto& enumInfo = fileData.enums[enumIndex];
             kainjow::mustache::data enumData;
+            const auto pascalName = toPascalCase(enumInfo.name);
+            const auto typeName = makeUnique(pascalName, usedTypeNames);
+            enumTypeNames.emplace(enumInfo.name, typeName);
+            enumData["enum_type_name"] = typeName;
             enumData["enum_name"] = enumInfo.name;
             enumData["enum_camel_case"] = toCamelCase(enumInfo.name);
-            enumData["enum_pascal_case"] = toPascalCase(enumInfo.name);
+            enumData["enum_pascal_case"] = pascalName;
             enumData["enum_snake_case"] = toSnakeCase(enumInfo.name);
             enumData["enum_kebab_case"] = toKebabCase(enumInfo.name);
             enumData["last"] = (enumIndex == fileData.enums.size() - 1);
@@ -1687,6 +1795,16 @@ int main(int argc, char* argv[])
                 propertyTypeData.set("is_trigger",
                                        property.type == "trigger");
                 propertyTypeData.set("backing_name", property.backingName);
+                propertyTypeData.set("has_backing_name",
+                                     !property.backingName.empty());
+                if (property.type == "enum")
+                {
+                    const auto type = enumTypeNames.find(property.backingName);
+                    if (type != enumTypeNames.end())
+                    {
+                        propertyTypeData.set("enum_type_name", type->second);
+                    }
+                }
                 propertyTypeData.set("backing_camel_case",
                                        toCamelCase(property.backingName));
                 propertyTypeData.set("backing_pascal_case",
@@ -1857,6 +1975,7 @@ int main(int argc, char* argv[])
             artboardData["state_machines"] = stateMachines;
 
             std::unordered_set<std::string> usedTextValueRunNames;
+            std::unordered_set<std::string> usedTextValueRunKeys;
             std::vector<kainjow::mustache::data> textValueRuns;
             for (size_t tvrIndex = 0;
                  tvrIndex < artboard.textValueRuns.size();
@@ -1867,7 +1986,7 @@ int main(int argc, char* argv[])
                 auto uniqueName = makeUnique(tvr.name, usedTextValueRunNames);
                 tvrData["text_value_run_name"] = tvr.name;
                 tvrData["text_value_run_camel_case"] =
-                    toCamelCase(uniqueName);
+                    makeUnique(toCamelCase(uniqueName), usedTextValueRunKeys);
                 tvrData["text_value_run_pascal_case"] =
                     toPascalCase(uniqueName);
                 tvrData["text_value_run_snake_case"] =
@@ -1984,32 +2103,36 @@ int main(int argc, char* argv[])
         std::to_string(rive::File::minorVersion);
     templateData["riv_files"] = riveFileList;
 
+    // Code templates using double-quoted strings can opt out of Mustache's
+    // HTML escaping. Leave the default unchanged for other custom templates.
+    const std::string jsonHeader = "{{! escape=json }}\n";
+    const bool escapeJson = templateStr.rfind(jsonHeader, 0) == 0;
+    if (escapeJson)
+    {
+        templateStr.erase(0, jsonHeader.size());
+    }
     kainjow::mustache::mustache tmpl(templateStr);
-    std::string result = tmpl.render(templateData);
+    if (escapeJson)
+    {
+        tmpl.set_custom_escape(sanitizeString);
+    }
+    if (!tmpl.is_valid())
+    {
+        console::error("Invalid template: " + tmpl.error_message());
+        return 1;
+    }
+    const auto result = tmpl.render(templateData);
+    if (!tmpl.is_valid())
+    {
+        console::error("Template rendering failed: " + tmpl.error_message());
+        return 1;
+    }
 
     console::blank();
     console::success("Template rendered");
 
-    std::filesystem::path output_path(outputFilePath);
-
-    // If only a filename is provided, use the current directory
-    if (output_path.is_relative() && output_path.parent_path().empty())
-    {
-        output_path = std::filesystem::current_path() / output_path;
-    }
-
-    // Create directories if they don't exist (this won't do anything if it's
-    // just a filename)
-    std::filesystem::create_directories(output_path.parent_path());
-
-    std::ofstream output_file(output_path);
-    if (!output_file.is_open())
-    {
-        console::error("Unable to open output file: " + output_path.string());
-        return 1;
-    }
-    output_file << result;
-    output_file.close();
+    const auto output_path = std::filesystem::absolute(outputFilePath);
+    writeOutputAtomically(output_path, result);
 
     console::success("Output written to: " + output_path.string());
     console::blank();
@@ -2022,14 +2145,10 @@ int main(int argc, char* argv[])
     console::summary("Done in " + timer.elapsedStr());
     console::blank();
 
-    // Signal failure to callers/CI if any input file failed to process.
-    if (stats.errors > 0)
-    {
-        console::error(
-            console::pluralize(stats.errors, "file") +
-            " failed to process");
-        return 1;
-    }
-
     return 0;
+}
+catch (const std::exception& error)
+{
+    console::error(error.what());
+    return 1;
 }

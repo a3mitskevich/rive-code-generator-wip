@@ -80,6 +80,19 @@ This example generates Dart wrappers for the rating sample.
 ./build/out/release/rive_code_generator -i samples/rating.riv -o examples/generated/rating.dart -l dart
 ```
 
+Repeat `-i` to combine files and directories. Each directory contributes its
+immediate `.riv` files. The generator sorts all inputs together by the bytes of
+their absolute, lexically normalized paths with `/` separators. This removes
+`.` and collapses `..` for sorting without resolving symlinks or folding case.
+The original path breaks ties. Repeated inputs are kept, and `riv_name` uses
+the original filename stem.
+
+On Linux and macOS the generator imports every input and renders the entire
+template before writing a temporary file beside the destination. It replaces
+the destination by renaming the completed file. An import, template or write
+error leaves the previous output intact. Use a regular output file, as the
+generator rejects symlinks and special files. An unreadable `-t` path is an error.
+
 ## Custom Templates
 
 Use `-t` to apply a custom Mustache template to all the samples.
@@ -137,6 +150,17 @@ tsc --strict --noEmit --target es2022 --module esnext --moduleResolution bundler
 ### Template Syntax
 
 The tool uses [Mustache](https://mustache.github.io/) templating. Please refer to the [Mustache documentation](https://mustache.github.io/) for syntax details.
+
+The JSON and TypeScript templates start with `{{! escape=json }}` on its own
+line. This selects JSON string escaping for double-braced values, preserving
+UTF-8 and escaping quotes, backslashes and control characters. Other templates
+keep Mustache's default HTML escaping. Triple braces insert raw values in
+either mode. Use `{{text_value_run_default}}` in JSON mode to escape text once.
+
+An empty name stays empty in the original metadata. Its case-converted
+identifier falls back to `X`, with a suffix where names must be unique.
+Text run keys are checked for duplicates after conversion to camelCase.
+For example, `ChipValue` and `chipValue` become `chipvalue` and `chipvalueU1`.
 
 For each Rive file `{{#riv_files}}`, the following variables are available:
 
@@ -259,6 +283,7 @@ A top-level `{{generated_file_name}}` variable is also available (derived from t
   - For each enum `{{#enums}}`:
 
     - `{{enum_name}}`: Name of the enum
+    - `{{enum_type_name}}`: TypeScript identifier unique among the file's enums and view models. In `db_generator.riv`, the view model keeps `Pet` and the enum becomes `PetU1`.
     - `{{enum_camel_case}}`: Name of the enum in camelCase
     - `{{enum_pascal_case}}`: Name of the enum in PascalCase
     - `{{enum_snake_case}}`: Name of the enum in snake_case
@@ -299,6 +324,7 @@ A top-level `{{generated_file_name}}` variable is also available (derived from t
         - `{{type_name}}`: Name of the type
         - `{{is_view_model}}`: Whether the property is a view model
         - `{{is_enum}}`: Whether the property is an enum
+        - `{{enum_type_name}}`: TypeScript identifier of the referenced enum, when resolved
         - `{{is_string}}`: Whether the property is a string
         - `{{is_number}}`: Whether the property is a number
         - `{{is_integer}}`: Whether the property is an integer
@@ -308,7 +334,8 @@ A top-level `{{generated_file_name}}` variable is also available (derived from t
         - `{{is_trigger}}`: Whether the property is a trigger
         - `{{is_symbol_list_index}}`: Whether the property is a symbol list index
         - `{{is_asset_image}}`: Whether the property is an image asset reference
-        - `{{backing_name}}`: Backing name of the property (view model / enum type)
+        - `{{has_backing_name}}`: Whether a view model, enum or list item type is known. The TypeScript template uses `VueRive.List` with its default `VueRive.UnknownViewModel` when the list item type is unknown.
+        - `{{backing_name}}`: Name of the backing type, or an empty string. For lists the generator reads the first item of the default instance.
         - `{{backing_camel_case}}`: Backing name in camelCase
         - `{{backing_pascal_case}}`: Backing name in PascalCase
         - `{{backing_snake_case}}`: Backing name in snake_case
