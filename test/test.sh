@@ -241,6 +241,9 @@ fi
 
 echo "Running manifest checks"
 bash manifest.sh "$RIVE_GENERATOR" "$output_dir" || status=1
+
+echo "Running text binding checks"
+python3 text_bindings.py "$RIVE_GENERATOR" || status=1
 #endregion
 
 # Exit with an error if any test failed
