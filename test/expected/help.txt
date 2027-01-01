@@ -5,7 +5,9 @@ Options:
   -h,--help                   Print this help message and exit
   -i,--input TEXT:(FILE) OR (DIR) ... REQUIRED
                               Path to Rive file or directory containing Rive files
+  --input-root TEXT:DIR       Base for relative input paths (default: current directory)
   -o,--output TEXT REQUIRED   Output file path
+  --check                     Check that the output is up to date without writing files
   -t,--template TEXT          Custom template file path
   -l,--language ENUM:value in {dart->0,js->1} OR {0,1}
                               Programming language for code generation

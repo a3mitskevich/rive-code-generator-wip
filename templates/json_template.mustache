@@ -1,6 +1,17 @@
 {{! escape=json }}
 {
+  "schemaVersion": {{schema_version}},
+  "generatorVersion": "{{generator_version}}",
   "runtimeVersion": "{{runtime_major_version}}.{{runtime_minor_version}}",
+  "runtimeCommit": "{{runtime_commit}}",
+  "scripting": {{#scripting}}true{{/scripting}}{{^scripting}}false{{/scripting}},
+  "language": "{{language}}",
+  "templateSha256": "{{template_sha256}}",
+  "inputs": [
+{{#riv_files}}
+    { "path": "{{{riv_path_json}}}", "sha256": "{{riv_sha256}}" }{{^last}},{{/last}}
+{{/riv_files}}
+  ],
   "riveMeta": {
 {{#riv_files}}
     "{{riv_camel_case}}": {

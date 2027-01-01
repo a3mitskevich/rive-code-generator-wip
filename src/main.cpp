@@ -3,10 +3,12 @@
 #include <cctype>
 #include <csignal>
 #include <cstdio>
+#include <cstdint>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <optional>
 #include <sstream>
 #include <stdexcept>
@@ -23,6 +25,8 @@
 #include "CLIUTILS/CLI11.hpp"
 #include "console_output.h"
 #include "default_template.h"
+#include "generator_version.h"
+#include "sha256.h"
 #include "kainjow/mustache.hpp"
 #include "rive/animation/linear_animation_instance.hpp"
 #include "rive/animation/state_machine_input_instance.hpp"
@@ -228,6 +232,8 @@ struct ArtboardData
 
 struct RiveFileData
 {
+    std::string rivPath;
+    std::string rivSha256;
     std::string rivName;
     std::string rivPascalCase;
     std::string rivCameCase;
@@ -544,25 +550,26 @@ private:
     std::unordered_set<const rive::FileAsset*> embedded;
 };
 
-static rive::rcp<rive::File> openFile(const char name[],
-                                     rive::ImportResult* importResult,
-                                     rive::FileAssetLoader* loader)
+static std::optional<std::string> readBinaryFile(const std::string& path)
 {
-    std::ifstream file(name, std::ios::binary | std::ios::ate);
-    const auto length = file.tellg();
-    if (length <= 0 || !file.seekg(0))
+    if (!std::filesystem::is_regular_file(path))
     {
-        return nullptr;
+        return std::nullopt;
     }
 
-    std::vector<uint8_t> bytes(length);
-    if (!file.read(reinterpret_cast<char*>(bytes.data()), length))
+    std::ifstream file(path, std::ios::binary | std::ios::ate);
+    const std::streamoff length = file.tellg();
+    if (length < 0 || length > std::numeric_limits<std::streamsize>::max() ||
+        static_cast<std::uintmax_t>(length) > std::string().max_size())
     {
-        return nullptr;
+        return std::nullopt;
     }
-
-    static rive::NoOpFactory gFactory;
-    return rive::File::import(bytes, &gFactory, importResult, loader);
+    std::string bytes(static_cast<std::size_t>(length), '\0');
+    if (!file.seekg(0) || !file.read(bytes.data(), length))
+    {
+        return std::nullopt;
+    }
+    return bytes;
 }
 
 static std::vector<AnimationInfo> getAnimationsFromArtboard(
@@ -785,25 +792,34 @@ getStateMachinesFromArtboard(rive::ArtboardInstance* artboard)
     return stateMachines;
 }
 
-static std::vector<std::string> findRiveFiles(
-    const std::vector<std::string>& paths)
+struct RiveInput
 {
+    std::string path;
+    std::string relativePath;
+};
+
+static std::vector<RiveInput> findRiveFiles(
+    const std::vector<std::string>& paths,
+    const std::filesystem::path& inputRoot)
+{
+    namespace fs = std::filesystem;
+    const auto root = fs::absolute(inputRoot).lexically_normal();
     // Keep the original path for opening the file and deriving its name.
     // It also breaks ties between lexically equivalent sort keys.
     std::vector<std::pair<std::string, std::string>> inputs;
-    auto addFile = [&](const std::filesystem::path& path) {
-        if (path.extension() == ".riv")
+    auto addFile = [&](const fs::path& path) {
+        if (path.extension() == ".riv" && !fs::is_directory(path))
         {
-            auto key = std::filesystem::absolute(path).lexically_normal();
-            inputs.emplace_back(key.generic_string(), path.string());
+            const auto key = fs::absolute(path).lexically_normal();
+            inputs.emplace_back(key.generic_u8string(), path.string());
         }
     };
 
     for (const auto& path : paths)
     {
-        if (std::filesystem::is_directory(path))
+        if (fs::is_directory(path))
         {
-            for (const auto& entry : std::filesystem::directory_iterator(path))
+            for (const auto& entry : fs::directory_iterator(path))
             {
                 addFile(entry.path());
             }
@@ -815,11 +831,18 @@ static std::vector<std::string> findRiveFiles(
     }
 
     std::sort(inputs.begin(), inputs.end());
-    std::vector<std::string> files;
+    // Derive manifest paths from the same keys without reordering the inputs.
+    std::vector<RiveInput> files;
     files.reserve(inputs.size());
-    for (auto& input : inputs)
+    for (auto& [key, path] : inputs)
     {
-        files.push_back(std::move(input.second));
+        const auto relative = fs::u8path(key).lexically_relative(root);
+        if (relative.empty() || !relative.is_relative())
+        {
+            throw std::runtime_error(
+                "Cannot express input relative to --input-root: " + path);
+        }
+        files.push_back({std::move(path), relative.generic_u8string()});
     }
     return files;
 }
@@ -1024,16 +1047,16 @@ static std::string dataTypeToString(rive::DataType type)
     }
 }
 
-static std::optional<RiveFileData> processRiveFile(const std::string& riveFilePath)
+static std::optional<RiveFileData> processRiveFile(const RiveInput& input)
 {
-    if (!std::filesystem::is_regular_file(riveFilePath))
+    const auto& riveFilePath = input.path;
+    const auto bytes = readBinaryFile(riveFilePath);
+    if (!bytes)
     {
-        console::error("Expected a regular Rive file: " + riveFilePath);
+        console::error("Unable to read Rive file: " + riveFilePath);
         return std::nullopt;
     }
-
-    // Check if the file is empty
-    if (std::filesystem::is_empty(riveFilePath))
+    if (bytes->empty())
     {
         console::error("Rive file is empty: " + riveFilePath);
         return std::nullopt;
@@ -1041,8 +1064,12 @@ static std::optional<RiveFileData> processRiveFile(const std::string& riveFilePa
 
     rive::ImportResult importResult = rive::ImportResult::malformed;
     auto tracker = rive::make_rcp<AssetContentTracker>();
-    auto riveFile =
-        openFile(riveFilePath.c_str(), &importResult, tracker.get());
+    static rive::NoOpFactory gFactory;
+    auto riveFile = rive::File::import(
+        {reinterpret_cast<const uint8_t*>(bytes->data()), bytes->size()},
+        &gFactory,
+        &importResult,
+        tracker.get());
     if (!riveFile)
     {
         switch (importResult)
@@ -1068,6 +1095,8 @@ static std::optional<RiveFileData> processRiveFile(const std::string& riveFilePa
     std::filesystem::path path(riveFilePath);
     std::string fileNameWithoutExtension = path.stem().string();
     RiveFileData fileData;
+    fileData.rivPath = input.relativePath;
+    fileData.rivSha256 = sha256(*bytes);
     fileData.rivName = fileNameWithoutExtension;
     fileData.rivPascalCase = toPascalCase(fileNameWithoutExtension);
     fileData.rivCameCase = toCamelCase(fileNameWithoutExtension);
@@ -1442,15 +1471,36 @@ static void addAssetData(kainjow::mustache::data& riveFileData,
     riveFileData["assets"] = all;
 }
 
-static std::string readTemplateFile(const std::string& path)
+static std::filesystem::file_status outputStatus(
+    const std::filesystem::path& path)
 {
-    std::ifstream file(path);
-    if (!file || std::filesystem::is_directory(path))
+    const auto status = std::filesystem::symlink_status(path);
+    if (std::filesystem::exists(status) &&
+        !std::filesystem::is_regular_file(status))
     {
-        throw std::runtime_error("Unable to open template file: " + path);
+        throw std::runtime_error("Expected a regular output file: " +
+                                 path.string());
     }
-    return std::string(std::istreambuf_iterator<char>(file),
-                       std::istreambuf_iterator<char>());
+    return status;
+}
+
+static int checkOutput(const std::string& path, const std::string& rendered)
+{
+    outputStatus(path);
+    const auto existing = readBinaryFile(path);
+    if (!existing)
+    {
+        console::error("Output is missing or unreadable: " + path);
+        return 1;
+    }
+    if (*existing != rendered)
+    {
+        console::error("Output is out of date: " + path +
+                       " (run without --check to regenerate)");
+        return 1;
+    }
+    console::success("Output is up to date: " + path);
+    return 0;
 }
 
 static void writeOutputAtomically(const std::filesystem::path& path,
@@ -1460,15 +1510,10 @@ static void writeOutputAtomically(const std::filesystem::path& path,
     std::filesystem::create_directories(directory);
 
     // Keep existing access bits, or use the normal creation mode for new files.
-    const auto status = std::filesystem::symlink_status(path);
+    const auto status = outputStatus(path);
     mode_t mode;
     if (std::filesystem::exists(status))
     {
-        if (!std::filesystem::is_regular_file(status))
-        {
-            throw std::runtime_error("Expected a regular output file: " +
-                                     path.string());
-        }
         mode = static_cast<mode_t>(status.permissions()) & 0777;
     }
     else
@@ -1529,8 +1574,10 @@ try
     CLI::App app{"Rive Code Generator"};
 
     std::vector<std::string> inputPaths;
+    std::string inputRoot = ".";
     std::string outputFilePath;
     std::string templatePath;
+    bool check = false;
     Language language = Language::Dart; // Default to Dart
 
     app.add_option("-i, --input",
@@ -1539,8 +1586,17 @@ try
         ->required()
         ->check(CLI::ExistingFile | CLI::ExistingDirectory);
 
+    app.add_option("--input-root",
+                   inputRoot,
+                   "Base for relative input paths (default: current directory)")
+        ->check(CLI::ExistingDirectory);
+
     app.add_option("-o, --output", outputFilePath, "Output file path")
         ->required();
+
+    app.add_flag("--check",
+                 check,
+                 "Check that the output is up to date without writing files");
 
     app.add_option("-t,--template", templatePath, "Custom template file path");
 
@@ -1561,7 +1617,13 @@ try
     std::string templateStr;
     if (!templatePath.empty())
     {
-        templateStr = readTemplateFile(templatePath);
+        auto customTemplate = readBinaryFile(templatePath);
+        if (!customTemplate)
+        {
+            console::error("Unable to open template file: " + templatePath);
+            return 1;
+        }
+        templateStr = std::move(*customTemplate);
         console::success("Template loaded (custom: " + templatePath + ")");
     }
     else
@@ -1578,7 +1640,7 @@ try
         }
     }
 
-    std::vector<std::string> riveFiles = findRiveFiles(inputPaths);
+    const auto riveFiles = findRiveFiles(inputPaths, inputRoot);
 
     if (riveFiles.empty())
     {
@@ -1591,15 +1653,15 @@ try
     std::cout << "  Processing files..." << std::endl;
 
     std::vector<RiveFileData> riveFileDataList;
-    for (const auto& riv_file : riveFiles)
+    for (const auto& input : riveFiles)
     {
         // Print the file name BEFORE parsing so any warnings emitted by the
         // runtime importer (e.g. duplicate asset content, written to stderr)
         // are clearly attributed to the file currently being processed.
-        std::filesystem::path p(riv_file);
+        std::filesystem::path p(input.path);
         console::step(p.filename().string());
 
-        auto result = processRiveFile(riv_file);
+        auto result = processRiveFile(input);
         if (result)
         {
             riveFileDataList.push_back(*result);
@@ -1665,6 +1727,9 @@ try
     {
         const auto& fileData = riveFileDataList[fileIndex];
         kainjow::mustache::data riveFileData;
+        riveFileData["riv_path"] = fileData.rivPath;
+        riveFileData["riv_path_json"] = sanitizeString(fileData.rivPath);
+        riveFileData["riv_sha256"] = fileData.rivSha256;
         riveFileData["riv_name"] = fileData.rivName;
         riveFileData["riv_pascal_case"] = fileData.rivPascalCase;
         riveFileData["riv_camel_case"] = fileData.rivCameCase;
@@ -2097,6 +2162,16 @@ try
     }
 
     templateData["generated_file_name"] = generatedFileName;
+    templateData["schema_version"] = "1";
+    templateData["generator_version"] = generatorVersion;
+    templateData["runtime_commit"] = runtimeCommit;
+#ifdef WITH_RIVE_SCRIPTING
+    templateData["scripting"] = true;
+#else
+    templateData["scripting"] = false;
+#endif
+    templateData["language"] = language == Language::Dart ? "dart" : "js";
+    templateData["template_sha256"] = sha256(templateStr);
     templateData["runtime_major_version"] =
         std::to_string(rive::File::majorVersion);
     templateData["runtime_minor_version"] =
@@ -2130,6 +2205,11 @@ try
 
     console::blank();
     console::success("Template rendered");
+
+    if (check)
+    {
+        return checkOutput(outputFilePath, result);
+    }
 
     const auto output_path = std::filesystem::absolute(outputFilePath);
     writeOutputAtomically(output_path, result);

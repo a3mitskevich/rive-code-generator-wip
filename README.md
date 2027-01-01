@@ -95,13 +95,60 @@ generator rejects symlinks and special files. An unreadable `-t` path is an erro
 
 ## Custom Templates
 
-Use `-t` to apply a custom Mustache template to all the samples.
+Use `-t` to select a Mustache template. The [`templates`](./templates)
+directory contains examples for JSON, Dart and TypeScript.
+
+### Reproducible JSON and CI checks
+
+From the repository root, generate a JSON manifest for the samples.
+In CI, repeat the command with `--check` to verify the saved file.
 
 ```sh
-./build/out/release/rive_code_generator -i samples/ -o examples/generated/rive_all.json -t templates/json_template.mustache
+generator=./build/out/release/rive_code_generator
+"$generator" -i samples/ --input-root . -t templates/json_template.mustache -o examples/generated/rive_all.json
+"$generator" -i samples/ --input-root . -t templates/json_template.mustache -o examples/generated/rive_all.json --check
 ```
 
-Sample templates are available in the [`templates`](./templates) directory.
+`--check` renders in memory and compares the exact bytes, including final
+newlines. It returns 0 for a match and 1 for a missing, unreadable or stale
+output. It never writes the output, creates its parent directory or uses
+temporary files. Run the command without `--check` to regenerate the output.
+An unreadable `-t` file, a malformed template or an import failure also fails
+the command.
+
+The bundled JSON template keeps `runtimeVersion` and `riveMeta`. Schema 1
+adds the following top-level fields.
+
+| Field | Value |
+| --- | --- |
+| `schemaVersion` | Integer `1` |
+| `generatorVersion` | Version from `VERSION` at build time |
+| `runtimeCommit` | Runtime Git revision at build time. Source archives use the pin in `build/premake5_code_generator.lua` |
+| `scripting` | Boolean indicating a build with `--with_rive_scripting` |
+| `language` | Normalized `--language` setting, `dart` by default |
+| `templateSha256` | Lowercase SHA-256 of the template bytes, including comments and whitespace |
+| `inputs` | Sorted array of objects with a relative `path` and lowercase `sha256` of the imported file bytes |
+
+`--input-root` defaults to the current working directory. It sets the base
+for paths in the manifest. Relative CLI arguments still resolve from the
+working directory. Use the same project root on each machine. Input paths
+use `/` separators and lexical normalization, retaining symlink names and
+allowing `..` for files outside the root. The manifest uses the same input
+order as every other template. Changing the root only changes the paths.
+The manifest contains no timestamps or absolute checkout paths.
+
+For `-i directory`, every run scans the directory's immediate `.riv` files.
+The rendered `inputs` list lets the byte comparison detect additions,
+deletions and renames, even when the metadata would otherwise be identical.
+An explicit list of `-i file.riv` arguments covers only the supplied files.
+A change to that list can make the saved manifest stale, but the generator
+cannot tell whether an omitted file was deleted or intentionally excluded.
+Use a directory to track its membership.
+
+`--check` also works with Dart, TypeScript and custom templates. It can
+detect only what changes the rendered bytes. Include the manifest fields
+below in a custom template to track changes to the corresponding inputs
+or settings.
 
 ### Typed assets and ViewModel fields
 
@@ -162,17 +209,22 @@ identifier falls back to `X`, with a suffix where names must be unique.
 Text run keys are checked for duplicates after conversion to camelCase.
 For example, `ChipValue` and `chipValue` become `chipvalue` and `chipvalueU1`.
 
+Top-level variables include `{{schema_version}}`, `{{generator_version}}`,
+`{{runtime_major_version}}`, `{{runtime_minor_version}}`, `{{runtime_commit}}`,
+`{{language}}`, `{{template_sha256}}` and `{{generated_file_name}}`
+(`rive_generated`). Use the boolean section `{{#scripting}}…{{/scripting}}`
+and its inverse `{{^scripting}}…{{/scripting}}` for the scripting flag.
+
 For each Rive file `{{#riv_files}}`, the following variables are available:
 
+- `{{{riv_path}}}` gives the normalized relative path without HTML escaping.
+- `{{{riv_path_json}}}` gives the JSON-escaped path without surrounding quotes.
+- `{{riv_sha256}}` gives the SHA-256 of the imported bytes.
 - `{{riv_name}}`: The Rive file name
 - `{{riv_pascal_case}}`: The Rive file name in PascalCase
 - `{{riv_camel_case}}`: The Rive file name in camelCase
 - `{{riv_snake_case}}`: The Rive file name in snake_case
 - `{{riv_kebab_case}}`: The Rive file name in kebab-case
-- `{{runtime_major_version}}`: Major version of the Rive runtime used to parse the file
-- `{{runtime_minor_version}}`: Minor version of the Rive runtime used to parse the file
-
-A top-level `{{generated_file_name}}` variable is also available (derived from the output path).
 
 - `{{assets}}` lists all assets in the Rive file, including audio and other types.
 - `{{font_assets}}` and `{{image_assets}}` list all assets of each type.

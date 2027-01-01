@@ -114,7 +114,7 @@ check_input_order() {
         forward+=(-i "$file")
         reverse=(-i "$file" "${reverse[@]}")
     done
-    local -a generate=("$RIVE_GENERATOR" -t ../templates/json_template.mustache)
+    local -a generate=("$RIVE_GENERATOR" --input-root .. -t ../templates/json_template.mustache)
     "${generate[@]}" -i ../samples/ -o "$output_dir/repeat" >/dev/null &&
         "${generate[@]}" "${forward[@]}" -o "$output_dir/forward" >/dev/null &&
         "${generate[@]}" "${reverse[@]}" -o "$output_dir/reverse" >/dev/null &&
@@ -191,7 +191,7 @@ status=0
 run_test "Help" help.txt --help || status=1
 
 # Generate correct JSON output for all .riv files
-run_test "All JSON" all.json -i ../samples/ -t ../templates/json_template.mustache || status=1
+run_test "All JSON" all.json -i ../samples/ --input-root .. -t ../templates/json_template.mustache || status=1
 
 # Generate correct Dart output for a single .riv file
 run_test "Rating Dart" rating.dart -i ../samples/rating.riv -t ../templates/dart_template.mustache || status=1
@@ -219,6 +219,17 @@ run_check "Failed render" check_failure "Template rendering failed" \
     -i "$output_dir/{{unclosed.riv" -t "$output_dir/partial.mustache"
 run_check "Failed write" check_write_failure
 run_check "Atomic replacement" check_replacement
+
+echo "Running SHA-256 known-answer tests"
+if "${CXX:-clang++}" -std=c++17 -I../include sha256.cpp ../src/sha256.cpp -o "$output_dir/sha256" &&
+    "$output_dir/sha256"; then
+    echo "SHA-256 tests passed"
+else
+    status=1
+fi
+
+echo "Running manifest checks"
+bash manifest.sh "$RIVE_GENERATOR" "$output_dir" || status=1
 #endregion
 
 # Exit with an error if any test failed

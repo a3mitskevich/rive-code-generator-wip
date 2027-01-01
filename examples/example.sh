@@ -16,7 +16,7 @@ fi
 "$generator_path" --help
 
 # Generate a JSON file from all the sample .riv files using a custom template
-"$generator_path" -i ../samples/ -o generated/rive_all.json -t ../templates/json_template.mustache
+"$generator_path" -i ../samples/ --input-root .. -o generated/rive_all.json -t ../templates/json_template.mustache
 
 # Generate a Dart file from one .riv file
 "$generator_path" -i ../samples/rating.riv -o generated/rive_rating.dart -t ../templates/dart_template.mustache
