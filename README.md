@@ -71,6 +71,11 @@ The binaries are `build/out/release/rive_code_generator` and
 `build/out/debug/rive_code_generator`. See [CONTRIBUTING.MD](CONTRIBUTING.MD)
 for prerequisites, instructions for existing checkouts and tests.
 
+`./build-linux.sh` exports `build/out/release-linux/rive_code_generator` from
+an Alpine build. This artifact is dynamically linked against musl and the C++
+runtime. Run it in Alpine with `libstdc++` installed; use the native release
+binary above on the Linux distribution that built it.
+
 ## Usage
 
 Pass a Rive file or directory to `-i` and an output file path to `-o`.

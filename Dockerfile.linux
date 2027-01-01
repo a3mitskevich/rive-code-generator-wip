@@ -1,5 +1,5 @@
 # Multi-stage Alpine Linux build for rive_code_generator
-# Produces a statically-linked x86-64 ELF binary via musl/clang.
+# Produces a dynamically linked x86-64 Alpine/musl ELF binary via clang.
 
 # ── Stage 1: builder ─────────────────────────────────────────────
 FROM alpine:3.19 AS builder
