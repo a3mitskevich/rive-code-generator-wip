@@ -90,6 +90,19 @@ for key in aB aBU1 aBU2 aBU1U1 z; do
     [[ $(grep -c "^    \"$key\": {" "$output") == 1 ]]
 done
 
+# Every occurrence, including the repeated file, must point to its own JSON entry.
+"$generator" -i "$inputs" -i "$inputs/a_b.riv" --input-root "$root" \
+    -t ../templates/ts_template.mustache -o "$root/files.d.ts" >/dev/null
+python3 - "$output" "$root/files.d.ts" <<'PY'
+import json, re, sys
+from pathlib import Path
+
+manifest = json.loads(Path(sys.argv[1]).read_bytes())
+types = Path(sys.argv[2]).read_text(encoding="utf-8")
+keys = re.findall(r'^ +metaKey: "([^"]+)";', types, re.MULTILINE)
+assert keys == [item["key"] for item in manifest["inputs"]] == list(manifest["riveMeta"])
+PY
+
 unicode="Тест-字体-🔤.riv"
 cp ../samples/rating.riv "$inputs/$unicode"
 generate -i "$inputs"

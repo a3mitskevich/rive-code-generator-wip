@@ -187,7 +187,48 @@ check_typescript() {
         grep -Fq '"my_pet": VueRive.ViewModel<DbGeneratorRiveFile.Pet>;' "$out" &&
         grep -Fq '"children": VueRive.List;' "$out" &&
         grep -Fq '"roots": VueRive.List<RecursiveListsRiveFile.Node>;' "$out" &&
+        ! grep -Fq 'metaKey:' "$out" &&
         ! grep -Fq 'RecursiveListsRiveFile.X' "$out"
+}
+
+check_file_collisions() {
+    local root="$output_dir/collisions"
+    local fixtures=../rive-runtime/tests/unit_tests/assets
+    local out="$root/files.d.ts"
+    local -a generate=("$RIVE_GENERATOR" --input-root "$root" -o "$out"
+                       -t ../templates/ts_template.mustache)
+
+    # Distinct spellings with the same namespace, duplicate filenames,
+    # and a real filename that already contains the generated suffix.
+    mkdir -p "$root/first" "$root/second" "$root/third" &&
+        cp ../samples/db_generator.riv "$root/first/a-b.riv" &&
+        cp ../samples/db_generator.riv "$root/second/a_b.riv" &&
+        cp ../samples/rating.riv "$root/first/rating.riv" &&
+        cp ../samples/rewards.riv "$root/second/rating.riv" &&
+        cp ../samples/file_assets.riv "$root/third/ratingU1.riv" &&
+        cp "$fixtures/recursive_lists.riv" "$root/third/a_b.riv" &&
+        cp ../samples/file_assets.riv "$root/first/props.riv" &&
+        cp "$fixtures/data_bind_font_test.riv" "$root/second/props.riv" &&
+        cp "$fixtures/data_binding_images_test.riv" "$root/third/props.riv" &&
+        "${generate[@]}" -i "$root/first" -i "$root/second" -i "$root/third" >/dev/null &&
+        "${generate[@]}" --check -i "$root/third" -i "$root/second" -i "$root/first" >/dev/null &&
+        grep -Fq 'export namespace ABU1RiveFile {' "$out" &&
+        grep -Fq '"pet_type": ABU1RiveFile.PetU1;' "$out" &&
+        grep -Fq '"my_pet": VueRive.ViewModel<ABU1RiveFile.Pet>;' "$out" &&
+        grep -Fq '"Pet": ABU1RiveFile.PetU1;' "$out" &&
+        grep -Fq '"roots": VueRive.List<ABU2RiveFile.Node>;' "$out" &&
+        grep -Fq '"ratingU1.riv": {' "$out" &&
+        grep -Fq 'metaKey: "aBU1";' "$out" &&
+        grep -Fq '"Button": VueRive.ViewModel<RatingU1RiveFile.Button>;' "$out" &&
+        grep -Fq '"fontProperty": VueRiveFilesMeta["propsU1.riv"]["fontAssets"][number] | null;' "$out" &&
+        grep -Fq '"main_im": VueRiveFilesMeta["propsU2.riv"]["imageAssets"][number] | null;' "$out"
+}
+
+check_strict_types() {
+    local -a compile=("$TSC" --strict --noEmit --target es2022 --module esnext
+                      --moduleResolution bundler)
+    "${compile[@]}" "$output_dir/metadata.d.ts" typed_assets.ts property_types.ts &&
+        "${compile[@]}" "$output_dir/collisions/files.d.ts" file_collisions.ts
 }
 #endregion
 
@@ -210,6 +251,10 @@ run_test "Rating Dart" rating.dart -i ../samples/rating.riv -t ../templates/dart
 run_check "Deterministic inputs" check_input_order
 run_check "TypeScript names and lists" check_typescript
 run_check "TypeScript string escaping" check_escaping
+run_check "TypeScript file collisions" check_file_collisions
+if [[ -n "${TSC:-}" ]]; then
+    run_check "Strict TypeScript declarations" check_strict_types
+fi
 
 mkdir "$output_dir/target" || exit 1
 printf 'Keep this file intact.\n' > "$output_dir/original" || exit 1

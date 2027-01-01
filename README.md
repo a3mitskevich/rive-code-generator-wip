@@ -179,7 +179,8 @@ Generate declarations for a Vue project with `vue` and `colord` installed.
 ```
 
 Include the generated file in the TypeScript project. The global helpers use
-file names with the `.riv` extension and the original ViewModel names.
+the keys of `VueRiveFilesMeta` and the original ViewModel names. Each file
+key defaults to the filename with its `.riv` extension.
 
 ```ts
 type Assets = 'file_assets.riv';
@@ -202,6 +203,29 @@ values are strings. For example, `VueRiveStringField<'db_generator.riv', 'Pet'>`
 is just `'name'`. The existing `VueRive.ViewModel.string()` method still
 accepts string-valued enums such as `pet_type`.
 
+#### File names and namespaces
+
+The generator assigns the JSON key, TypeScript file key and TypeScript
+namespace independently in sorted input order. For each name already in
+use, it appends the first available suffix `U1`, `U2`, and so on to the
+corresponding stem. This also applies to repeated inputs and names that
+already contain a suffix.
+
+| Input path | JSON `inputs[].key` | `VueRiveFilesMeta` key | TypeScript namespace |
+| --- | --- | --- | --- |
+| `a-b.riv` | `aB` | `a-b.riv` | `ABRiveFile` |
+| `a_b.riv` | `aBU1` | `a_b.riv` | `ABU1RiveFile` |
+| `first/rating.riv` | `rating` | `rating.riv` | `RatingRiveFile` |
+| `second/rating.riv` | `ratingU1` | `ratingU1.riv` | `RatingU1RiveFile` |
+
+If any of these names collide, every file entry in the generated declarations
+includes a `metaKey` literal. For the same set of inputs,
+`VueRiveFilesMeta['a_b.riv']['metaKey']` is `'aBU1'`, the key of the matching
+`riveMeta` entry. Use `inputs[].path` to recover the original path. With no
+collisions, the declarations omit `metaKey` to preserve the existing output.
+
+#### Type checks
+
 With TypeScript and the two libraries available, check the example from the
 repository root.
 
@@ -220,6 +244,14 @@ fixtures=rive-runtime/tests/unit_tests/assets
   -t templates/ts_template.mustache -o examples/generated/rive-meta.d.ts
 tsc --strict --noEmit --target es2022 --module esnext --moduleResolution bundler \
   examples/generated/rive-meta.d.ts test/typed_assets.ts test/property_types.ts
+```
+
+To include the strict declaration checks and `test/file_collisions.ts` in
+the full test run, set `TSC` to the compiler command or its absolute path.
+The runner always checks the generated names and reversed input order.
+
+```sh
+(cd test && TSC=tsc ./test.sh)
 ```
 
 ### Text and font bindings in JSON
@@ -291,6 +323,9 @@ Top-level variables include `{{schema_version}}`, `{{generator_version}}`,
 `{{language}}`, `{{template_sha256}}` and `{{generated_file_name}}`
 (`rive_generated`). Use the boolean section `{{#scripting}}…{{/scripting}}`
 and its inverse `{{^scripting}}…{{/scripting}}` for the scripting flag.
+The boolean section `{{#has_file_collisions}}…{{/has_file_collisions}}`
+is active when any input needs a suffix for its JSON key, TypeScript file
+key or namespace.
 
 For each Rive file `{{#riv_files}}`, the following variables are available:
 
@@ -298,7 +333,9 @@ For each Rive file `{{#riv_files}}`, the following variables are available:
 - `{{{riv_path_json}}}` gives the JSON-escaped path without surrounding quotes.
 - `{{riv_sha256}}` gives the SHA-256 of the imported bytes.
 - `{{riv_meta_key}}` gives the unique key shared by `inputs` and `riveMeta`.
-- `{{riv_name}}`: The Rive file name
+- `{{riv_ts_file_key}}` gives the unique TypeScript file key including `.riv`.
+- `{{riv_ts_namespace}}` gives the unique TypeScript namespace including `RiveFile`.
+- `{{riv_name}}` gives the original filename stem without `.riv`.
 - `{{riv_pascal_case}}`: The Rive file name in PascalCase
 - `{{riv_camel_case}}`: The Rive file name in camelCase
 - `{{riv_snake_case}}`: The Rive file name in snake_case
@@ -476,14 +513,12 @@ For each Rive file `{{#riv_files}}`, the following variables are available:
         - `{{backing_snake_case}}`: Backing name in snake_case
         - `{{backing_kebab_case}}`: Backing name in kebab-case
 
-**:warning: Warning:** For duplicated names (e.g., multiple artboards, animations, or assets with the same name), the original unique names will be preserved. However, the case-converted versions (such as camelCase, PascalCase, etc.) will have a unique identifier attached to avoid conflicts.
-
-For example:
-
-- Original names: "MyArtboard", "MyArtboard"
-- Unique camelCase: "myArtboard", "myArtboardU1"
-
-This ensures that all generated code and references remain unique and valid.
+Case conversion alone can produce duplicate identifiers. The generator
+disambiguates camelCase artboard and asset keys within a file, text run
+keys within an artboard and state keys within a state machine. For example,
+two artboards named `MyArtboard` get keys `myartboard` and `myartboardU1`.
+Custom templates that combine files should use the unique keys described
+above. The plain `riv_camel_case` and `riv_pascal_case` values can repeat.
 
 ## Supported Languages
 

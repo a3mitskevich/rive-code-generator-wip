@@ -1854,6 +1854,9 @@ try
     kainjow::mustache::data templateData;
     std::vector<kainjow::mustache::data> riveFileList;
     std::unordered_set<std::string> usedMetaKeys;
+    std::unordered_set<std::string> usedTsStems;
+    std::unordered_set<std::string> usedTsNamespaces;
+    bool hasFileCollisions = false;
 
     for (size_t fileIndex = 0; fileIndex < riveFileDataList.size();
          fileIndex++)
@@ -1866,10 +1869,22 @@ try
         riveFileData["riv_name"] = fileData.rivName;
         riveFileData["riv_pascal_case"] = fileData.rivPascalCase;
         riveFileData["riv_camel_case"] = fileData.rivCameCase;
-        riveFileData["riv_meta_key"] =
-            makeUnique(fileData.rivCameCase, usedMetaKeys);
         riveFileData["riv_snake_case"] = fileData.riveSnakeCase;
         riveFileData["riv_kebab_case"] = fileData.rivKebabCase;
+
+        // Distinct filenames can share a camelCase key or PascalCase name.
+        // Allocate each independently in the same sorted input order.
+        const auto metaKey = makeUnique(fileData.rivCameCase, usedMetaKeys);
+        const auto tsStem = makeUnique(fileData.rivName, usedTsStems);
+        const auto tsNamespace =
+            makeUnique(fileData.rivPascalCase, usedTsNamespaces);
+        riveFileData["riv_meta_key"] = metaKey;
+        riveFileData["riv_ts_file_key"] = tsStem + ".riv";
+        riveFileData["riv_ts_namespace"] = tsNamespace + "RiveFile";
+        hasFileCollisions |= metaKey != fileData.rivCameCase ||
+                             tsStem != fileData.rivName ||
+                             tsNamespace != fileData.rivPascalCase;
+
         if (collectText)
         {
             const auto& text = fileData.textBindings;
@@ -2327,6 +2342,7 @@ try
         std::to_string(rive::File::majorVersion);
     templateData["runtime_minor_version"] =
         std::to_string(rive::File::minorVersion);
+    templateData["has_file_collisions"] = hasFileCollisions;
     templateData["riv_files"] = riveFileList;
 
     // Code templates using double-quoted strings can opt out of Mustache's

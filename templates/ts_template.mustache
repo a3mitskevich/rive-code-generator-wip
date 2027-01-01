@@ -20,7 +20,7 @@ type ViewModelKeys<T> = {
 
 type StringFields = {
   {{#riv_files}}
-  "{{riv_name}}.riv": {
+  "{{riv_ts_file_key}}": {
     {{#view_models}}
     "{{view_model_name}}": never{{#properties}}{{#property_type}}{{#is_string}} | "{{property_name}}"{{/is_string}}{{/property_type}}{{/properties}};
     {{/view_models}}
@@ -71,14 +71,14 @@ declare global {
   }
 
   {{#riv_files}}
-  export namespace {{riv_pascal_case}}RiveFile {
+  export namespace {{riv_ts_namespace}} {
     {{#enums}}
     export type {{enum_type_name}} = {{#enum_values}}"{{enum_value_key}}"{{^last}} | {{/last}}{{/enum_values}}{{^enum_values}}never{{/enum_values}};
     {{/enums}}
     {{#view_models}}
     export interface {{view_model_pascal_case}} {
       {{#properties}}
-      "{{property_name}}": {{#property_type}}{{#is_view_model}}{{#has_backing_name}}VueRive.ViewModel<{{riv_pascal_case}}RiveFile.{{backing_pascal_case}}>{{/has_backing_name}}{{^has_backing_name}}VueRive.UnknownViewModel{{/has_backing_name}}{{/is_view_model}}{{#is_enum}}{{#enum_type_name}}{{riv_pascal_case}}RiveFile.{{enum_type_name}}{{/enum_type_name}}{{^enum_type_name}}string{{/enum_type_name}}{{/is_enum}}{{#is_list}}VueRive.List{{#has_backing_name}}<{{riv_pascal_case}}RiveFile.{{backing_pascal_case}}>{{/has_backing_name}}{{/is_list}}{{#is_integer}}number{{/is_integer}}{{#is_symbol_list_index}}number{{/is_symbol_list_index}}{{#is_asset_image}}VueRiveFilesMeta["{{riv_name}}.riv"]["imageAssets"][number] | null{{/is_asset_image}}{{#is_asset_font}}VueRiveFilesMeta["{{riv_name}}.riv"]["fontAssets"][number] | null{{/is_asset_font}}{{#is_untyped}}unknown{{/is_untyped}}{{#is_trigger}}VueRive.Trigger{{/is_trigger}}{{#is_color}}Ref<Colord>{{/is_color}}{{#is_string}}string{{/is_string}}{{#is_number}}number{{/is_number}}{{#is_boolean}}boolean{{/is_boolean}}{{/property_type}};
+      "{{property_name}}": {{#property_type}}{{#is_view_model}}{{#has_backing_name}}VueRive.ViewModel<{{riv_ts_namespace}}.{{backing_pascal_case}}>{{/has_backing_name}}{{^has_backing_name}}VueRive.UnknownViewModel{{/has_backing_name}}{{/is_view_model}}{{#is_enum}}{{#enum_type_name}}{{riv_ts_namespace}}.{{enum_type_name}}{{/enum_type_name}}{{^enum_type_name}}string{{/enum_type_name}}{{/is_enum}}{{#is_list}}VueRive.List{{#has_backing_name}}<{{riv_ts_namespace}}.{{backing_pascal_case}}>{{/has_backing_name}}{{/is_list}}{{#is_integer}}number{{/is_integer}}{{#is_symbol_list_index}}number{{/is_symbol_list_index}}{{#is_asset_image}}VueRiveFilesMeta["{{riv_ts_file_key}}"]["imageAssets"][number] | null{{/is_asset_image}}{{#is_asset_font}}VueRiveFilesMeta["{{riv_ts_file_key}}"]["fontAssets"][number] | null{{/is_asset_font}}{{#is_untyped}}unknown{{/is_untyped}}{{#is_trigger}}VueRive.Trigger{{/is_trigger}}{{#is_color}}Ref<Colord>{{/is_color}}{{#is_string}}string{{/is_string}}{{#is_number}}number{{/is_number}}{{#is_boolean}}boolean{{/is_boolean}}{{/property_type}};
       {{/properties}}
     }
     {{/view_models}}
@@ -87,10 +87,11 @@ declare global {
 
   type VueRiveFilesMeta = {
     {{#riv_files}}
-    "{{riv_name}}.riv": {
-      viewModel: {
+    "{{riv_ts_file_key}}": {
+      {{#has_file_collisions}}metaKey: "{{riv_meta_key}}";
+      {{/has_file_collisions}}viewModel: {
         {{#view_models}}
-        "{{view_model_name}}": VueRive.ViewModel<{{riv_pascal_case}}RiveFile.{{view_model_pascal_case}}>;
+        "{{view_model_name}}": VueRive.ViewModel<{{riv_ts_namespace}}.{{view_model_pascal_case}}>;
         {{/view_models}}
       };
       viewModelInstances: {
@@ -100,7 +101,7 @@ declare global {
       };
       enums: {
         {{#enums}}
-        "{{enum_name}}": {{riv_pascal_case}}RiveFile.{{enum_type_name}};
+        "{{enum_name}}": {{riv_ts_namespace}}.{{enum_type_name}};
         {{/enums}}
       };
       assets: {

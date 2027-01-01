@@ -47,7 +47,6 @@ git -C rive-runtime rev-parse HEAD
 (cd build && ./build.sh release --with_rive_scripting)
 (cd build && ./build.sh debug --with_rive_scripting)
 (cd test && ./test.sh)
-python3 test/text_bindings.py
 ```
 
 На integration-ветке распространяемые сборки включают scripting явно; полный
@@ -57,9 +56,9 @@ checkout submodule должен содержать `decoders/`. Для стар�
 `clean` удаляет весь `build/out/`, на двух следующих базах очищает выбранный
 каталог. Не добавляй в Git выходные файлы или загруженные зависимости.
 
-На `main` команда `(cd examples && bash example.sh)` ищет сначала release, затем
-debug и пишет в `examples/generated/`. На двух продолжениях пути в этом примере
-устарели. На ветке с TypeScript для проверки нескольких входов используй, например,
+На интеграционной ветке команда `(cd examples && bash example.sh)` ищет сначала
+release, затем debug и пишет в `examples/generated/`. Для проверки нескольких
+входов TypeScript используй, например,
 
 ```bash
 build/out/release/rive_code_generator -i samples/db_generator.riv -i samples/rating.riv \
@@ -70,15 +69,19 @@ build/out/release/rive_code_generator -i samples/db_generator.riv -i samples/rat
 
 - По умолчанию Dart берётся из `include/default_template.h`. При изменении общего
   поведения проверь также `templates/dart_template.mustache`. Ключ `-t` читает
-  файл с диска. Проверь путь, при ошибке чтения возможен переход к встроенному
-  Dart. Для JSON укажи `-t templates/json_template.mustache`.
+  файл с диска. При ошибке чтения CLI возвращает код 1 и сохраняет прежний
+  выходной файл. Для JSON укажи `-t templates/json_template.mustache`.
 - Описывай новые ключи Mustache в `README.md`. Сохраняй стиль `RiveFileData`,
   `processRiveFile`, `riv_files`. Для C++ используй корневой `.clang-format`
   (четыре пробела, 80 колонок, скобки с новой строки, `Type* value`).
 - `test/test.sh` сравнивает Help, All JSON и Rating Dart с `test/expected/`.
-  Для Help важен путь запуска. В All JSON входят все `.riv` из `samples/`;
-  на integration-ветке пути сортируются канонически. Rating Dart проверяет внешний
-  шаблон. Встроенный Dart и TypeScript проверяй отдельными вызовами CLI.
+  Раннер также запускает `manifest.sh` и `text_bindings.py` с Python 3.
+  Для Help важен путь запуска. В All JSON входят все `.riv` из `samples/`.
+  CLI сортирует абсолютные пути после лексической нормализации. Rating Dart
+  проверяет внешний шаблон. Встроенный Dart проверяй отдельным вызовом CLI.
+  При наличии TypeScript, `vue` и `colord` запускай `(cd test && TSC=tsc ./test.sh)`
+  для строгой проверки типов и коллизий. В наборах с коллизиями поле `metaKey`
+  в `VueRiveFilesMeta` соответствует ключу `inputs[].key` манифеста.
   Manifest проверяй повторным вызовом с `--check`: он не должен ничего записывать.
 - Читай результаты всех трёх тестов. Исходный раннер возвращал статус последнего.
   На `1d1607c` эталон JSON устарел, на `ee048cb` раннер ищет старый путь.
