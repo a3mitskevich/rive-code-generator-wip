@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "assets": {
+    "default": "allow",
+    "image": "require-external",
+    "font": "require-external",
+    "audio": "require-external",
+    "blob": "require-external",
+    "script": "allow"
+  },
+  "bindings": {
+    "baseline": "approved",
+    "onMissing": "error",
+    "onAdded": "allow"
+  },
+  "diagnostics": {
+    "groupBy": ["file", "code"],
+    "examples": 1,
+    "format": "both"
+  }
+}
