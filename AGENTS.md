@@ -12,10 +12,12 @@
 | `main` на `1d1607c` | Один входной файл или каталог | `build/out/lib/release/rive_code_generator` |
 | `origin/updated` на `ee048cb` | Несколько входов, `riv_name`, сортировка коллекций, новый скрипт сборки | `build/out/release/rive_code_generator` |
 | `origin/feat/metadata-and-viewmodel-instances` на `8c26eec` | Продолжение `updated`, расширенные метаданные, TypeScript, имена экземпляров | `build/out/release/rive_code_generator` |
+| `feat/integrated-runtime-and-font-metadata` | Официальный runtime со scripting, typed assets, manifest, text bindings | `build/out/release/rive_code_generator` |
 
-Уточняй ревизию runtime по `git ls-tree HEAD rive-runtime`. На этих базах это
-`1a9350e4`, `9522e2a2` и `8db902b5` соответственно. У последней ветки в
-`.gitmodules` указан форк по SSH. Проверь доступ и адрес перед инициализацией.
+Уточняй ревизию runtime по `git ls-tree HEAD rive-runtime`. На трёх исходных базах
+это `1a9350e4`, `9522e2a2` и `8db902b5` соответственно. На integration-ветке —
+официальный `b54941983daf40b74ab4645605c107b55e20054d` с HTTPS URL в `.gitmodules`.
+Проверь доступ и адрес перед инициализацией.
 Сначала проверь локальные изменения подмодуля. Для чистой копии из корня проекта
 выполни команды ниже. При смене URL уже инициализированного подмодуля сначала
 сверь локальную конфигурацию и при необходимости выполни `git submodule sync --recursive`.
@@ -42,11 +44,14 @@ git -C rive-runtime rev-parse HEAD
 Каждую команду запускай из корня проекта.
 
 ```bash
-(cd build && ./build.sh run)
-(cd build && ./build.sh release)
+(cd build && ./build.sh release --with_rive_scripting)
+(cd build && ./build.sh debug --with_rive_scripting)
 (cd test && ./test.sh)
+python3 test/text_bindings.py
 ```
 
+На integration-ветке распространяемые сборки включают scripting явно; полный
+checkout submodule должен содержать `decoders/`. Для старых веток флаг не добавляй.
 `run` собирает debug и вызывает `--help`. Для debug замени сегмент `release`
 в таблице на `debug`. Не смешивай каталоги сборок разных ревизий. На `main`
 `clean` удаляет весь `build/out/`, на двух следующих базах очищает выбранный
@@ -71,9 +76,10 @@ build/out/release/rive_code_generator -i samples/db_generator.riv -i samples/rat
   `processRiveFile`, `riv_files`. Для C++ используй корневой `.clang-format`
   (четыре пробела, 80 колонок, скобки с новой строки, `Type* value`).
 - `test/test.sh` сравнивает Help, All JSON и Rating Dart с `test/expected/`.
-  Для Help важен путь запуска. В All JSON входят все `.riv` из `samples/`,
-  порядок обхода каталога может различаться. Rating Dart проверяет внешний
+  Для Help важен путь запуска. В All JSON входят все `.riv` из `samples/`;
+  на integration-ветке пути сортируются канонически. Rating Dart проверяет внешний
   шаблон. Встроенный Dart и TypeScript проверяй отдельными вызовами CLI.
+  Manifest проверяй повторным вызовом с `--check`: он не должен ничего записывать.
 - Читай результаты всех трёх тестов. Исходный раннер возвращал статус последнего.
   На `1d1607c` эталон JSON устарел, на `ee048cb` раннер ищет старый путь.
   При намеренной смене формата выполни `(cd test && ./test.sh --update-expected)`,
