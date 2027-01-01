@@ -1,8 +1,12 @@
 rive = '../rive-runtime'
 
--- dofile(path.join(path.getabsolute(rive) .. '/build', 'premake5.lua'))
--- dofile(path.join(path.getabsolute(rive) .. '/build', 'rive_build_config.lua'))
-dofile(path.join(path.getabsolute(rive) .. '/premake5_v2.lua'))
+dofile(path.join(path.getabsolute(rive), 'premake5.lua'))
+
+local scripting = _OPTIONS['with_rive_scripting']
+if scripting then
+    dofile(path.join(path.getabsolute(rive), 'decoders', 'premake5.lua'))
+    filter({})
+end
 
 project('rive_code_generator')
 do
@@ -17,6 +21,18 @@ do
     })
 
     links({ 'rive' })
+    if scripting then
+        links({ 'luau_vm', 'rive_decoders' })
+        if not _OPTIONS['no_rive_png'] then
+            links({ 'libpng', 'zlib' })
+        end
+        if not _OPTIONS['no_rive_jpeg'] then
+            links({ 'libjpeg' })
+        end
+        if not _OPTIONS['no_rive_webp'] then
+            links({ 'libwebp' })
+        end
+    end
 
     files({
         '../src/**.cpp',

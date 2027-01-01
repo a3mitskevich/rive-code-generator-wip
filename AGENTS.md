@@ -1,0 +1,96 @@
+# Rive Code Generator
+
+Консольный генератор на C++17 читает файлы `.riv` через подмодуль
+`rive-runtime/`. В `src/main.cpp` находятся разбор аргументов CLI11, извлечение
+метаданных и передача данных в Mustache. Заголовки обеих библиотек лежат в
+`external/`. Перед правками проверь `git status --short --branch` и текущий коммит.
+
+## Ветки и зависимости
+
+| База | Что доступно | Исполняемый файл после release |
+| --- | --- | --- |
+| `main` на `1d1607c` | Один входной файл или каталог | `build/out/lib/release/rive_code_generator` |
+| `origin/updated` на `ee048cb` | Несколько входов, `riv_name`, сортировка коллекций, новый скрипт сборки | `build/out/release/rive_code_generator` |
+| `origin/feat/metadata-and-viewmodel-instances` на `8c26eec` | Продолжение `updated`, расширенные метаданные, TypeScript, имена экземпляров | `build/out/release/rive_code_generator` |
+
+Уточняй ревизию runtime по `git ls-tree HEAD rive-runtime`. На этих базах это
+`1a9350e4`, `9522e2a2` и `8db902b5` соответственно. У последней ветки в
+`.gitmodules` указан форк по SSH. Проверь доступ и адрес перед инициализацией.
+Сначала проверь локальные изменения подмодуля. Для чистой копии из корня проекта
+выполни команды ниже. При смене URL уже инициализированного подмодуля сначала
+сверь локальную конфигурацию и при необходимости выполни `git submodule sync --recursive`.
+
+```bash
+git submodule update --init --recursive
+git submodule status --recursive
+git -C rive-runtime rev-parse HEAD
+```
+
+Сверь SHA с gitlink. Не используй `update --remote` для воспроизведения сборки.
+Проверяй имя файла в дереве Git выбранной ревизии, например
+`git -C rive-runtime ls-tree HEAD premake5_v2.lua premake5.lua`.
+У трёх указанных gitlink есть `premake5_v2.lua`. У upstream `b5494198` есть
+только `premake5.lua`. При обновлении согласуй gitlink, URL,
+`build/premake5_code_generator.lua` и версию в JSON. Проверяй на свежих исходниках.
+
+## Сборка и запуск
+
+Используй Bash, Git, Make, Clang с поддержкой C++17 и доступ к источникам
+зависимостей. Скрипт сам готовит Premake в `build/dependencies/`.
+Для скриптов, шаблонов и эталонов нужен LF. Проверяй `git ls-files --eol`.
+Для новой копии с LF можно клонировать с `git -c core.autocrlf=false clone …`.
+Каждую команду запускай из корня проекта.
+
+```bash
+(cd build && ./build.sh run)
+(cd build && ./build.sh release)
+(cd test && ./test.sh)
+```
+
+`run` собирает debug и вызывает `--help`. Для debug замени сегмент `release`
+в таблице на `debug`. Не смешивай каталоги сборок разных ревизий. На `main`
+`clean` удаляет весь `build/out/`, на двух следующих базах очищает выбранный
+каталог. Не добавляй в Git выходные файлы или загруженные зависимости.
+
+На `main` команда `(cd examples && bash example.sh)` ищет сначала release, затем
+debug и пишет в `examples/generated/`. На двух продолжениях пути в этом примере
+устарели. На ветке с TypeScript для проверки нескольких входов используй, например,
+
+```bash
+build/out/release/rive_code_generator -i samples/db_generator.riv -i samples/rating.riv \
+  -t templates/ts_template.mustache -o examples/generated/rive-meta.d.ts
+```
+
+## Шаблоны и проверка изменений
+
+- По умолчанию Dart берётся из `include/default_template.h`. При изменении общего
+  поведения проверь также `templates/dart_template.mustache`. Ключ `-t` читает
+  файл с диска. Проверь путь, при ошибке чтения возможен переход к встроенному
+  Dart. Для JSON укажи `-t templates/json_template.mustache`.
+- Описывай новые ключи Mustache в `README.md`. Сохраняй стиль `RiveFileData`,
+  `processRiveFile`, `riv_files`. Для C++ используй корневой `.clang-format`
+  (четыре пробела, 80 колонок, скобки с новой строки, `Type* value`).
+- `test/test.sh` сравнивает Help, All JSON и Rating Dart с `test/expected/`.
+  Для Help важен путь запуска. В All JSON входят все `.riv` из `samples/`,
+  порядок обхода каталога может различаться. Rating Dart проверяет внешний
+  шаблон. Встроенный Dart и TypeScript проверяй отдельными вызовами CLI.
+- Читай результаты всех трёх тестов. Исходный раннер возвращал статус последнего.
+  На `1d1607c` эталон JSON устарел, на `ee048cb` раннер ищет старый путь.
+  При намеренной смене формата выполни `(cd test && ./test.sh --update-expected)`,
+  проверь `git diff -- test/expected/` и повтори обычную проверку. Не принимай
+  частичный вывод генератора после ошибки.
+- При смене пути согласуй сборку, тесты, Help, примеры, Dockerfile и путь загрузки
+  в `.github/workflows/build_rive_code_generator.yaml`. Для проверки артефакта
+  используй Manual Tester Workflow. Release workflow публикует релиз.
+- Шаблон GameFrame имеет собственный контракт массивов и типов VueRive.
+  Обновление генератора и миграцию потребителей TypeScript проверяй раздельно.
+  В PR укажи базу, SHA runtime, команды, результаты и пример изменений вывода.
+
+## Локальные исследования
+
+Для всех связанных worktree используй `.agents/` первой рабочей копии из
+`git worktree list --porcelain -z` (первое поле `worktree`). Если первая запись
+bare, выбери постоянный каталог проекта вне служебных данных Git. Начинай с
+`.agents/README.md`, добавляй записи в `topics/<тема>/<имя>.md`, приложения
+клади в соседний каталог `<имя>/`. Обновляй индекс и проверяй относительные
+ссылки. Не коммить и не публикуй архив без отдельного поручения.

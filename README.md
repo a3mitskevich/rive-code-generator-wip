@@ -19,7 +19,7 @@
   <a href="https://github.com/rive-app/rive-code-generator-wip/releases">
     <img src="https://img.shields.io/github/v/release/rive-app/rive-code-generator-wip" alt="Latest GitHub release." />
   </a>
-  <a href="https://github.com/rive-app/rive-code-generator-wip/blob/main/CONTRIBUTING.md">
+  <a href="./CONTRIBUTING.MD">
     <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs welcome!" />
   </a>
 </p>
@@ -27,11 +27,13 @@
 <h3 align="center">
   <a href="#releases">Releases</a>
   <span> · </span>
+  <a href="#build-from-source">Build from Source</a>
+  <span> · </span>
   <a href="#usage">Usage</a>
   <span> · </span>
   <a href="#custom-templates">Custom Templates</a>
   <span> · </span>
-  <a href="#contributing">Contribute</a>
+  <a href="#contribute">Contribute</a>
   <span> · </span>
   <a href="#license">License</a>
 </h3>
@@ -53,26 +55,37 @@ See the [release workflow](.github/workflows/release_workflow.yaml) for release 
 
 The latest release can be downloaded from the [Releases](https://github.com/rive-app/rive-code-generator-wip/releases) page.
 
-## Usage
+## Build from Source
 
-Run the code generator using:
+Run these commands from the repository root to match the CI and Docker builds.
+The `--with_rive_scripting` flag enables Luau support and requires the complete
+`rive-runtime/decoders/` directory, including its headers and sources.
 
 ```sh
-./build/out/<debug|release>/rive_code_generator -i <input_rive_file> -o <output_directory> -l <language>
+git submodule update --init --recursive
+(cd build && ./build.sh release --with_rive_scripting)
+(cd build && ./build.sh debug --with_rive_scripting)
 ```
 
-Example:
+The binaries are `build/out/release/rive_code_generator` and
+`build/out/debug/rive_code_generator`. See [CONTRIBUTING.MD](CONTRIBUTING.MD)
+for prerequisites, instructions for existing checkouts and tests.
+
+## Usage
+
+Pass a Rive file or directory to `-i` and an output file path to `-o`.
+This example generates Dart wrappers for the rating sample.
 
 ```sh
-./build/out/release/rive_code_generator -i ./examples/rive_files/animation.riv -o ./examples/generated_code.dart -l dart
+./build/out/release/rive_code_generator -i samples/rating.riv -o examples/generated/rating.dart -l dart
 ```
 
 ## Custom Templates
 
-You can use custom Mustache templates for code generation:
+Use `-t` to apply a custom Mustache template to all the samples.
 
 ```sh
-./build/out/release/rive_code_generator -i ./rive_files/ -o ./output/rive.json -t templates/json_template.mustache
+./build/out/release/rive_code_generator -i samples/ -o examples/generated/rive_all.json -t templates/json_template.mustache
 ```
 
 Sample templates are available in the [`templates`](./templates) directory.
@@ -266,7 +279,7 @@ The tool ships with templates for **Dart**, **JSON**, **TypeScript** (VueRive de
 
 ## Contribute
 
-Contributions are welcome! Please see our [Contributing Guidelines](CONTRIBUTING.md) for more details.
+Contributions are welcome! Please see our [Contributing Guidelines](CONTRIBUTING.MD) for more details.
 
 ## License
 

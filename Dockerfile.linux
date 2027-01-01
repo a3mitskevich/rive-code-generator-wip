@@ -20,7 +20,7 @@ RUN apk add --no-cache \
 WORKDIR /src
 COPY . .
 
-RUN cd build && ./build.sh release
+RUN cd build && ./build.sh release --with_rive_scripting
 
 # ── Stage 2: export (scratch) ────────────────────────────────────
 FROM scratch AS export

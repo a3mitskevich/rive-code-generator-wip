@@ -1,4 +1,3 @@
 [submodule "rive-runtime"]
 	path = rive-runtime
-	url = git@github.com:a3mitskevich/rive-runtime.git
-	branch = fix-rive-code-generator-wip
+	url = https://github.com/rive-app/rive-runtime/

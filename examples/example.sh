@@ -1,6 +1,6 @@
 # Define the possible paths
-release_path="../build/out/lib/release/rive_code_generator"
-debug_path="../build/out/lib/debug/rive_code_generator"
+release_path="../build/out/release/rive_code_generator"
+debug_path="../build/out/debug/rive_code_generator"
 
 # Check for release build first, then debug build
 if [[ -f "$release_path" ]]; then
